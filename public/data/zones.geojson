@@ -1,0 +1,146 @@
+{
+  "type": "FeatureCollection",
+  "name": "geotrack_mock_zones",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.83970000000001,
+              19.086
+            ],
+            [
+              72.87570000000001,
+              19.086
+            ],
+            [
+              72.87570000000001,
+              19.116
+            ],
+            [
+              72.83970000000001,
+              19.116
+            ],
+            [
+              72.83970000000001,
+              19.086
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "zoneId": "ZONE-1",
+        "name": "North Zone",
+        "description": "Synthetic zone boundary for demo purposes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8797,
+              19.086
+            ],
+            [
+              72.9157,
+              19.086
+            ],
+            [
+              72.9157,
+              19.116
+            ],
+            [
+              72.8797,
+              19.116
+            ],
+            [
+              72.8797,
+              19.086
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "zoneId": "ZONE-2",
+        "name": "East Zone",
+        "description": "Synthetic zone boundary for demo purposes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.83970000000001,
+              19.036
+            ],
+            [
+              72.87570000000001,
+              19.036
+            ],
+            [
+              72.87570000000001,
+              19.066000000000003
+            ],
+            [
+              72.83970000000001,
+              19.066000000000003
+            ],
+            [
+              72.83970000000001,
+              19.036
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "zoneId": "ZONE-3",
+        "name": "South Zone",
+        "description": "Synthetic zone boundary for demo purposes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8797,
+              19.036
+            ],
+            [
+              72.9157,
+              19.036
+            ],
+            [
+              72.9157,
+              19.066000000000003
+            ],
+            [
+              72.8797,
+              19.066000000000003
+            ],
+            [
+              72.8797,
+              19.036
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "zoneId": "ZONE-4",
+        "name": "West Zone",
+        "description": "Synthetic zone boundary for demo purposes"
+      }
+    }
+  ]
+}

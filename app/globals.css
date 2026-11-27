@@ -1,0 +1,430 @@
+@layer ui-sdk;
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+@import "./ui.css";
+
+/* Rotten Grapes palette */
+@theme static {
+  --color-background: #141414;
+  --color-card: #1c1c1c;
+  --color-surface: #232323;
+  --color-elevated: #2a2a2a;
+  --color-border: #333333;
+  --color-primary: #0e766e;
+  --color-accent: #2ecfbb;
+  --color-mint: #4ab5a6;
+  --color-deep: #042f2e;
+  --color-ink: #0f1514;
+  --color-foreground: #ffffff;
+  --color-muted-foreground: #a3a3a3;
+  --color-subtle: #737373;
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), var(--font-poppins), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-roboto-mono), ui-monospace, monospace;
+
+  /* Springs sampled from the liquid-glass reference (engine.ts MENU and SPRINGS). */
+  --ease-glass-open: linear(0, 0.034, 0.116, 0.223, 0.339, 0.454, 0.56, 0.655, 0.737, 0.805, 0.86, 0.904, 0.937, 0.962, 0.98, 0.993, 1.002, 1.007, 1.01, 1.011, 1.011, 1.01, 1.009, 1.008, 1.007, 1.006, 1.004, 1.003, 1.003, 1.002, 1.001, 1.001, 1);
+  --ease-glass-close: linear(0, 0.028, 0.098, 0.189, 0.289, 0.39, 0.485, 0.573, 0.65, 0.717, 0.774, 0.822, 0.862, 0.894, 0.92, 0.94, 0.956, 0.969, 0.978, 0.985, 0.99, 0.994, 0.997, 0.999, 1, 1.001, 1.001, 1.001, 1.002, 1.001, 1.001, 1.001, 1);
+  --ease-press: linear(0, 0.028, 0.101, 0.204, 0.322, 0.447, 0.568, 0.682, 0.783, 0.87, 0.941, 0.997, 1.038, 1.067, 1.085, 1.093, 1.095, 1.09, 1.083, 1.072, 1.061, 1.049, 1.038, 1.027, 1.018, 1.01, 1.004, 0.999, 0.995, 0.993, 0.992, 0.991, 1);
+  --ease-lens: linear(0, 0.034, 0.12, 0.234, 0.359, 0.484, 0.601, 0.705, 0.793, 0.865, 0.922, 0.965, 0.996, 1.017, 1.03, 1.036, 1.038, 1.037, 1.034, 1.03, 1.025, 1.02, 1.016, 1.012, 1.008, 1.005, 1.003, 1.001, 1, 0.999, 0.999, 0.999, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-rise: rise 0.8s var(--ease-out-expo) both;
+  --animate-fade: fade 0.6s ease-out both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes sweep {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 100vh;
+  }
+}
+
+@keyframes pulse-ring {
+  from {
+    scale: 1;
+    opacity: 0.7;
+  }
+  to {
+    scale: 2.6;
+    opacity: 0;
+  }
+}
+
+:root {
+  color-scheme: dark;
+  --ui-background: var(--color-card);
+  --ui-foreground: var(--color-foreground);
+  --ui-muted: var(--color-elevated);
+  --ui-muted-foreground: var(--color-muted-foreground);
+  --ui-border: rgb(255 255 255 / 0.1);
+  /* Control edges need 3:1 contrast against the card surface. */
+  --ui-input: #6b6b6b;
+  --ui-primary: var(--color-primary);
+  --ui-primary-foreground: var(--color-foreground);
+  --ui-ring: rgb(46 207 187 / 0.3);
+  --ui-ring-border: var(--color-accent);
+  --ui-overlay: rgb(8 8 8 / 0.55);
+  --ui-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.75), 0 2px 6px rgb(0 0 0 / 0.35);
+  --ui-radius: 0.75rem;
+  --ui-font-size: 0.875rem;
+  --ui-font-sans: var(--font-sans);
+  --ui-font-mono: var(--font-mono);
+  --header-height: calc(4.5rem + env(safe-area-inset-top, 0px));
+}
+
+html {
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow-x: clip;
+}
+
+/* One content column for the header and both page bands; --gutter is set per breakpoint where it is used. */
+@utility page-container {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: max(var(--gutter, 1rem), env(safe-area-inset-left, 0px))
+    max(var(--gutter, 1rem), env(safe-area-inset-right, 0px));
+
+  @media (min-width: 112.5rem) {
+    max-width: 112rem;
+  }
+}
+
+::selection {
+  background: rgb(46 207 187 / 0.35);
+}
+
+/* The supplied Rotten Grapes terrain artwork, used as-is behind each surface. */
+@utility terrain-hero {
+  background:
+    url("/assets/brand/landing-dark.svg") center bottom / cover no-repeat,
+    linear-gradient(to bottom, var(--color-background) 30%, var(--color-deep));
+  position: relative;
+  isolation: isolate;
+}
+
+/* Dashes march along each contour line (paths use pathLength=1). */
+.contour-line {
+  stroke: #5eead4;
+  stroke-width: 1.5;
+  stroke-opacity: 0.55;
+  stroke-linecap: round;
+  stroke-dasharray: 0.04 0.16;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  .contour-line {
+    animation: contour-march 16s linear infinite;
+    animation-delay: calc(var(--i) * -1.3s);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contour-lines {
+    display: none;
+  }
+}
+
+/*
+ * Liquid-glass sheet laid over the terrain + contour animation, under the hero
+ * content. Light blur with boosted saturation (refraction feel), a diagonal
+ * specular sheen, and bright inset edges so it reads as a pane, not a haze.
+ */
+.hero-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 60% at 15% 0%, rgb(255 255 255 / 0.07), transparent 60%),
+    linear-gradient(
+      125deg,
+      rgb(255 255 255 / 0.06) 0%,
+      rgb(255 255 255 / 0.015) 35%,
+      transparent 50%,
+      rgb(94 234 212 / 0.035) 80%,
+      rgb(255 255 255 / 0.05) 100%
+    ),
+    rgb(255 255 255 / 0.015);
+  -webkit-backdrop-filter: blur(2.5px) saturate(170%) brightness(1.06) contrast(1.04);
+  backdrop-filter: blur(2.5px) saturate(170%) brightness(1.06) contrast(1.04);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    inset 1px 0 0 rgb(255 255 255 / 0.04),
+    inset -1px 0 0 rgb(255 255 255 / 0.04),
+    inset 0 -40px 80px -40px rgb(94 234 212 / 0.08);
+}
+
+@keyframes contour-march {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@utility terrain-workspace {
+  background:
+    url("/assets/brand/home-2nd-dark.svg") center / cover no-repeat,
+    var(--color-surface);
+}
+
+@utility terrain-loading {
+  background:
+    url("/assets/brand/home-3rd-dark.svg") center / cover no-repeat,
+    var(--color-background);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+@utility skeleton {
+  border-radius: 0.5rem;
+  background: linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.05) 25%,
+      rgb(255 255 255 / 0.12) 50%,
+      rgb(255 255 255 / 0.05) 75%
+    )
+    0 0 / 200% 100%;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: shimmer 1.4s linear infinite;
+  }
+}
+
+/* Entrance motion only runs for people who haven't asked for less. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-fade {
+    animation: none;
+  }
+}
+
+/* Leaflet, themed to the palette. leaflet.css loads after this file, hence the doubled class. */
+.leaflet-container.leaflet-container {
+  background: var(--color-background);
+  font-family: var(--font-sans);
+}
+
+/* OpenStreetMap tiles, inverted into the dark palette; markers and zones keep their true colours. */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88)
+    saturate(0.45);
+}
+
+.leaflet-container .leaflet-popup-content-wrapper {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 1rem;
+  background: rgb(30 30 30 / 0.82);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    var(--ui-shadow);
+  color: var(--color-foreground);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+.leaflet-container .leaflet-popup-tip {
+  background: rgb(30 30 30 / 0.9);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leaflet-container .leaflet-popup-content-wrapper {
+    transform-origin: 50% 100%;
+    animation: popup-in 0.5s var(--ease-glass-open) both;
+  }
+}
+
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    scale: 0.9 0.6;
+    filter: blur(4px);
+  }
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  top: 0.5rem;
+  right: 0.5rem;
+  border-radius: 999px;
+  color: var(--color-muted-foreground);
+}
+
+@media (pointer: coarse) {
+  .leaflet-container a.leaflet-popup-close-button {
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: 1.5rem;
+  }
+
+  .leaflet-container .leaflet-control-attribution {
+    font-size: 0.625rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .leaflet-container .leaflet-popup-content-wrapper {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    background: rgb(30 30 30 / 0.92);
+  }
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+  color: var(--color-foreground);
+}
+
+.leaflet-container .leaflet-popup-content {
+  max-width: calc(100cqw - 3rem);
+  margin: 0.875rem 1.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.asset-popup-title {
+  margin: 0 1.25rem 0.5rem 0;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.asset-popup-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.875rem;
+  margin: 0;
+}
+
+.asset-popup-list dt {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.asset-popup-list dd {
+  margin: 0;
+}
+
+.leaflet-tooltip.zone-label {
+  padding: 0.25rem 0.625rem;
+  border: 1px solid rgb(46 207 187 / 0.45);
+  border-radius: 999px;
+  background: rgb(20 20 20 / 0.72);
+  box-shadow: none;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.leaflet-tooltip.zone-label::before {
+  display: none;
+}
+
+.asset-marker {
+  cursor: pointer;
+  transition: stroke-width 0.2s ease;
+}
+
+@media (hover: hover) {
+  .asset-marker:hover {
+    stroke: #ffffff;
+    stroke-width: 2.5;
+  }
+}
+
+.asset-marker-hit {
+  cursor: pointer;
+}
+
+.asset-marker-pulse {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .asset-marker-pulse {
+    animation: pulse-ring 1.8s var(--ease-out-expo) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asset-marker-pulse {
+    display: none;
+  }
+}
+
+.leaflet-container .leaflet-control-attribution {
+  border-top-left-radius: 0.5rem;
+  background: rgb(20 20 20 / 0.72);
+  color: var(--color-muted-foreground);
+  font-size: 0.6875rem;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-accent);
+}
+
+.leaflet-container .leaflet-control-scale-line {
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-top: 0;
+  background: transparent;
+  color: rgb(255 255 255 / 0.85);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
+}

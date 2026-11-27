@@ -1,0 +1,766 @@
+{
+  "type": "FeatureCollection",
+  "name": "geotrack_mock_assets",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.825451,
+          19.088548
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0001",
+        "name": "Street Light 01",
+        "category": "Street Light",
+        "status": "Maintenance",
+        "installationDate": "2020-02-15",
+        "address": "Sector 2, Mumbai, Maharashtra",
+        "description": "Mock street light asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.847253,
+          19.055753
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0002",
+        "name": "CCTV Camera 02",
+        "category": "CCTV Camera",
+        "status": "Critical",
+        "installationDate": "2021-03-15",
+        "address": "Sector 3, Mumbai, Maharashtra",
+        "description": "Mock cctv camera asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.897137,
+          19.097282
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0003",
+        "name": "Water Tank 03",
+        "category": "Water Tank",
+        "status": "Operational",
+        "installationDate": "2022-04-15",
+        "address": "Sector 4, Mumbai, Maharashtra",
+        "description": "Mock water tank asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.832263,
+          19.111296
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0004",
+        "name": "Public Park 04",
+        "category": "Public Park",
+        "status": "Maintenance",
+        "installationDate": "2023-05-15",
+        "address": "Sector 5, Mumbai, Maharashtra",
+        "description": "Mock public park asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.825978,
+          19.068973
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0005",
+        "name": "Waste Collection Point 05",
+        "category": "Waste Collection Point",
+        "status": "Critical",
+        "installationDate": "2024-06-15",
+        "address": "Sector 6, Mumbai, Maharashtra",
+        "description": "Mock waste collection point asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.878289,
+          19.050677
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0006",
+        "name": "Street Light 06",
+        "category": "Street Light",
+        "status": "Operational",
+        "installationDate": "2019-07-15",
+        "address": "Sector 7, Mumbai, Maharashtra",
+        "description": "Mock street light asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.844572,
+          19.033388
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0007",
+        "name": "CCTV Camera 07",
+        "category": "CCTV Camera",
+        "status": "Maintenance",
+        "installationDate": "2020-08-15",
+        "address": "Sector 8, Mumbai, Maharashtra",
+        "description": "Mock cctv camera asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.882644,
+          19.08949
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0008",
+        "name": "Water Tank 08",
+        "category": "Water Tank",
+        "status": "Critical",
+        "installationDate": "2021-09-15",
+        "address": "Sector 9, Mumbai, Maharashtra",
+        "description": "Mock water tank asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.887519,
+          19.05084
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0009",
+        "name": "Public Park 09",
+        "category": "Public Park",
+        "status": "Operational",
+        "installationDate": "2022-10-15",
+        "address": "Sector 10, Mumbai, Maharashtra",
+        "description": "Mock public park asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.823415,
+          19.103849
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0010",
+        "name": "Waste Collection Point 10",
+        "category": "Waste Collection Point",
+        "status": "Maintenance",
+        "installationDate": "2023-11-15",
+        "address": "Sector 11, Mumbai, Maharashtra",
+        "description": "Mock waste collection point asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.899495,
+          19.103524
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0011",
+        "name": "Street Light 11",
+        "category": "Street Light",
+        "status": "Critical",
+        "installationDate": "2024-12-15",
+        "address": "Sector 12, Mumbai, Maharashtra",
+        "description": "Mock street light asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.839803,
+          19.061623
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0012",
+        "name": "CCTV Camera 12",
+        "category": "CCTV Camera",
+        "status": "Operational",
+        "installationDate": "2019-01-15",
+        "address": "Sector 1, Mumbai, Maharashtra",
+        "description": "Mock cctv camera asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.859725,
+          19.117149
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0013",
+        "name": "Water Tank 13",
+        "category": "Water Tank",
+        "status": "Maintenance",
+        "installationDate": "2020-02-15",
+        "address": "Sector 2, Mumbai, Maharashtra",
+        "description": "Mock water tank asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.833339,
+          19.039347
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0014",
+        "name": "Public Park 14",
+        "category": "Public Park",
+        "status": "Critical",
+        "installationDate": "2021-03-15",
+        "address": "Sector 3, Mumbai, Maharashtra",
+        "description": "Mock public park asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.88911,
+          19.107274
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0015",
+        "name": "Waste Collection Point 15",
+        "category": "Waste Collection Point",
+        "status": "Operational",
+        "installationDate": "2022-04-15",
+        "address": "Sector 4, Mumbai, Maharashtra",
+        "description": "Mock waste collection point asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.90297,
+          19.103642
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0016",
+        "name": "Street Light 16",
+        "category": "Street Light",
+        "status": "Maintenance",
+        "installationDate": "2023-05-15",
+        "address": "Sector 5, Mumbai, Maharashtra",
+        "description": "Mock street light asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.929743,
+          19.079261
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0017",
+        "name": "CCTV Camera 17",
+        "category": "CCTV Camera",
+        "status": "Critical",
+        "installationDate": "2024-06-15",
+        "address": "Sector 6, Mumbai, Maharashtra",
+        "description": "Mock cctv camera asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.883424,
+          19.065068
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0018",
+        "name": "Water Tank 18",
+        "category": "Water Tank",
+        "status": "Operational",
+        "installationDate": "2019-07-15",
+        "address": "Sector 7, Mumbai, Maharashtra",
+        "description": "Mock water tank asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.890737,
+          19.105646
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0019",
+        "name": "Public Park 19",
+        "category": "Public Park",
+        "status": "Maintenance",
+        "installationDate": "2020-08-15",
+        "address": "Sector 8, Mumbai, Maharashtra",
+        "description": "Mock public park asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.886209,
+          19.108554
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0020",
+        "name": "Waste Collection Point 20",
+        "category": "Waste Collection Point",
+        "status": "Critical",
+        "installationDate": "2021-09-15",
+        "address": "Sector 9, Mumbai, Maharashtra",
+        "description": "Mock waste collection point asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.827741,
+          19.094411
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0021",
+        "name": "Street Light 21",
+        "category": "Street Light",
+        "status": "Operational",
+        "installationDate": "2022-10-15",
+        "address": "Sector 10, Mumbai, Maharashtra",
+        "description": "Mock street light asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.854533,
+          19.051511
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0022",
+        "name": "CCTV Camera 22",
+        "category": "CCTV Camera",
+        "status": "Maintenance",
+        "installationDate": "2023-11-15",
+        "address": "Sector 11, Mumbai, Maharashtra",
+        "description": "Mock cctv camera asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.848307,
+          19.038181
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0023",
+        "name": "Water Tank 23",
+        "category": "Water Tank",
+        "status": "Critical",
+        "installationDate": "2024-12-15",
+        "address": "Sector 12, Mumbai, Maharashtra",
+        "description": "Mock water tank asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.853277,
+          19.04009
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0024",
+        "name": "Public Park 24",
+        "category": "Public Park",
+        "status": "Operational",
+        "installationDate": "2019-01-15",
+        "address": "Sector 1, Mumbai, Maharashtra",
+        "description": "Mock public park asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.862832,
+          19.088212
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0025",
+        "name": "Waste Collection Point 25",
+        "category": "Waste Collection Point",
+        "status": "Maintenance",
+        "installationDate": "2020-02-15",
+        "address": "Sector 2, Mumbai, Maharashtra",
+        "description": "Mock waste collection point asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.845746,
+          19.064316
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0026",
+        "name": "Street Light 26",
+        "category": "Street Light",
+        "status": "Critical",
+        "installationDate": "2021-03-15",
+        "address": "Sector 3, Mumbai, Maharashtra",
+        "description": "Mock street light asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.925732,
+          19.055028
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0027",
+        "name": "CCTV Camera 27",
+        "category": "CCTV Camera",
+        "status": "Operational",
+        "installationDate": "2022-04-15",
+        "address": "Sector 4, Mumbai, Maharashtra",
+        "description": "Mock cctv camera asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.889704,
+          19.089323
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0028",
+        "name": "Water Tank 28",
+        "category": "Water Tank",
+        "status": "Maintenance",
+        "installationDate": "2023-05-15",
+        "address": "Sector 5, Mumbai, Maharashtra",
+        "description": "Mock water tank asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.902904,
+          19.046402
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0029",
+        "name": "Public Park 29",
+        "category": "Public Park",
+        "status": "Critical",
+        "installationDate": "2024-06-15",
+        "address": "Sector 6, Mumbai, Maharashtra",
+        "description": "Mock public park asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.86444,
+          19.045706
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0030",
+        "name": "Waste Collection Point 30",
+        "category": "Waste Collection Point",
+        "status": "Operational",
+        "installationDate": "2019-07-15",
+        "address": "Sector 7, Mumbai, Maharashtra",
+        "description": "Mock waste collection point asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.8931,
+          19.120057
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0031",
+        "name": "Street Light 31",
+        "category": "Street Light",
+        "status": "Maintenance",
+        "installationDate": "2020-08-15",
+        "address": "Sector 8, Mumbai, Maharashtra",
+        "description": "Mock street light asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.898008,
+          19.081125
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0032",
+        "name": "CCTV Camera 32",
+        "category": "CCTV Camera",
+        "status": "Critical",
+        "installationDate": "2021-09-15",
+        "address": "Sector 9, Mumbai, Maharashtra",
+        "description": "Mock cctv camera asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.90806,
+          19.106857
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0033",
+        "name": "Water Tank 33",
+        "category": "Water Tank",
+        "status": "Operational",
+        "installationDate": "2022-10-15",
+        "address": "Sector 10, Mumbai, Maharashtra",
+        "description": "Mock water tank asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.826231,
+          19.051614
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0034",
+        "name": "Public Park 34",
+        "category": "Public Park",
+        "status": "Maintenance",
+        "installationDate": "2023-11-15",
+        "address": "Sector 11, Mumbai, Maharashtra",
+        "description": "Mock public park asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.852151,
+          19.059391
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0035",
+        "name": "Waste Collection Point 35",
+        "category": "Waste Collection Point",
+        "status": "Critical",
+        "installationDate": "2024-12-15",
+        "address": "Sector 12, Mumbai, Maharashtra",
+        "description": "Mock waste collection point asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.92642,
+          19.049988
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0036",
+        "name": "Street Light 36",
+        "category": "Street Light",
+        "status": "Operational",
+        "installationDate": "2019-01-15",
+        "address": "Sector 1, Mumbai, Maharashtra",
+        "description": "Mock street light asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.857315,
+          19.109873
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0037",
+        "name": "CCTV Camera 37",
+        "category": "CCTV Camera",
+        "status": "Maintenance",
+        "installationDate": "2020-02-15",
+        "address": "Sector 2, Mumbai, Maharashtra",
+        "description": "Mock cctv camera asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.86622,
+          19.089989
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0038",
+        "name": "Water Tank 38",
+        "category": "Water Tank",
+        "status": "Critical",
+        "installationDate": "2021-03-15",
+        "address": "Sector 3, Mumbai, Maharashtra",
+        "description": "Mock water tank asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.873174,
+          19.113309
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0039",
+        "name": "Public Park 39",
+        "category": "Public Park",
+        "status": "Operational",
+        "installationDate": "2022-04-15",
+        "address": "Sector 4, Mumbai, Maharashtra",
+        "description": "Mock public park asset record for the GeoTrack assessment."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.849829,
+          19.054839
+        ]
+      },
+      "properties": {
+        "assetId": "GTA-0040",
+        "name": "Waste Collection Point 40",
+        "category": "Waste Collection Point",
+        "status": "Maintenance",
+        "installationDate": "2023-05-15",
+        "address": "Sector 5, Mumbai, Maharashtra",
+        "description": "Mock waste collection point asset record for the GeoTrack assessment."
+      }
+    }
+  ]
+}
