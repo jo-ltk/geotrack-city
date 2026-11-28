@@ -60,8 +60,8 @@ function FilterSelect<T extends string>({
         onValueChange={(next) => next && onChange(next as T | "all")}
       >
         <SelectTrigger
-          className={`${pill} w-full min-w-0 justify-between pe-3 min-[400px]:pe-4 data-open:border-accent/70 ${
-            first ? "ps-3 min-[400px]:ps-5" : "ps-5 min-[400px]:ps-6"
+          className={`${pill} w-full min-w-0 justify-between pe-3 sm:pe-4 data-open:border-accent/70 ${
+            first ? "ps-3 sm:ps-5" : "ps-5 sm:ps-6"
           } ${active ? "" : "text-muted-foreground"}`}
         >
           <span className="flex min-w-0 items-center gap-2">
@@ -73,7 +73,7 @@ function FilterSelect<T extends string>({
             </SelectValue>
           </span>
           <ChevronDown
-            className="hidden size-3.5 shrink-0 text-muted-foreground min-[400px]:block"
+            className="hidden size-3.5 shrink-0 text-muted-foreground sm:block"
             aria-hidden="true"
           />
         </SelectTrigger>

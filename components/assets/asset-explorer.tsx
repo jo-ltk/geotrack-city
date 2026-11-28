@@ -82,14 +82,14 @@ export function AssetExplorer({
         */
         <ul
           ref={listRef}
-          className="grid max-h-[26rem] min-h-0 flex-1 content-start overflow-y-auto overscroll-contain px-3 pt-3 pb-4 [mask-image:linear-gradient(to_bottom,transparent,black_8px,black_calc(100%-14px),transparent)] md:max-h-[22rem] lg:max-h-none sm:px-4"
+          className="grid min-w-0 max-h-[26rem] min-h-0 flex-1 grid-cols-1 content-start overflow-y-auto overscroll-contain px-3 pt-3 pb-4 [mask-image:linear-gradient(to_bottom,transparent,black_8px,black_calc(100%-14px),transparent)] md:max-h-[22rem] lg:max-h-none sm:px-4"
         >
           {results.map((asset) => {
             const selected = asset.id === selectedId;
             return (
               <li
                 key={asset.id}
-                className={`relative -mt-2.5 first:mt-0 has-[:focus-visible]:z-20 ${selected ? "z-10" : ""}`}
+                className={`relative -mt-2.5 min-w-0 first:mt-0 has-[:focus-visible]:z-20 ${selected ? "z-10" : ""}`}
               >
                 <button
                   type="button"
