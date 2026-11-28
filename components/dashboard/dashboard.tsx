@@ -1,7 +1,7 @@
 "use client";
 
 import { ContourLines } from "./contour-lines";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AssetDetails } from "@/components/assets/asset-details";
 import { AssetExplorer } from "@/components/assets/asset-explorer";
 import { MapPanel } from "@/components/map/map-panel";
@@ -13,6 +13,7 @@ import {
 } from "@/lib/constants";
 import { calculateTotals } from "@/lib/data";
 import { filterAssets, visibleOnMap } from "@/lib/filters";
+import { onAssetFocusRequest } from "@/lib/focus-asset";
 import type {
   Asset,
   AssetFilters,
@@ -96,6 +97,20 @@ export function Dashboard() {
       ?.scrollIntoView({ behavior: smooth(), block: "center" });
   }
 
+  // The header's critical radar asks for an asset: clear filters that hide it, select it, show the map.
+  function focusFromHeader(id: string) {
+    if (!filterAssets(assets, filters).some((asset) => asset.id === id)) {
+      setFilters(DEFAULT_FILTERS);
+    }
+    handleSelect(id);
+    showOnMap();
+  }
+  const focusRef = useRef(focusFromHeader);
+  useEffect(() => {
+    focusRef.current = focusFromHeader;
+  });
+  useEffect(() => onAssetFocusRequest((id) => focusRef.current(id)), []);
+
   const loading = data.status === "loading";
 
   return (
@@ -106,7 +121,7 @@ export function Dashboard() {
       >
         <ContourLines />
         <div aria-hidden="true" className="hero-glass" />
-        <div className="page-container space-y-8 pt-8 pb-8 [--gutter:1rem] sm:space-y-10 sm:pt-14 sm:pb-12 sm:[--gutter:1.5rem] lg:[--gutter:2.5rem]">
+        <div className="page-container space-y-8 pt-8 pb-8 sm:space-y-10 sm:pt-14 sm:pb-12">
           <DashboardHeading
             assetCount={data.status === "ready" ? assets.length : null}
             zoneCount={data.status === "ready" ? zones.length : null}
@@ -115,7 +130,7 @@ export function Dashboard() {
         </div>
       </section>
 
-      <div className="page-container py-4 [--gutter:0.5rem] sm:py-8 sm:[--gutter:1rem] lg:[--gutter:1.5rem]">
+      <div className="page-container py-4 sm:py-8">
         <div
           style={{ animationDelay: "420ms" }}
           className="terrain-workspace animate-rise grid grid-cols-1 gap-2 rounded-[1.75rem] p-2 sm:gap-3 sm:rounded-[2.5rem] sm:p-3 lg:h-[clamp(40rem,calc(100svh-var(--header-height)-4rem),62rem)] lg:grid-cols-[minmax(0,1fr)_minmax(22rem,26rem)] lg:grid-rows-1 xl:grid-cols-[minmax(0,1fr)_28rem]"

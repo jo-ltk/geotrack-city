@@ -99,6 +99,23 @@ html {
   scroll-padding-top: calc(var(--header-height) + 1rem);
 }
 
+/*
+  Large monitors: grow the whole UI rather than leaving wide empty bands beside a fixed column.
+  Sizes are in rem, so everything scales together. Percentages keep the user's own browser
+  font-size setting. Media queries are unaffected: their rem always means the browser default.
+*/
+@media (min-width: 1920px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+@media (min-width: 2400px) {
+  html {
+    font-size: 125%;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -112,16 +129,36 @@ body {
   overflow-x: clip;
 }
 
-/* One content column for the header and both page bands; --gutter is set per breakpoint where it is used. */
+/*
+  One content column for the header and both page bands. The gutter steps live here, once, so the
+  hero's content and the workspace frame below it share the same left and right edges at every
+  width. A container may still override --gutter; the header tightens it on very small phones.
+*/
+:root {
+  --page-gutter: 1rem;
+
+  @media (min-width: 40rem) {
+    --page-gutter: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    --page-gutter: 2.5rem;
+  }
+}
+
 @utility page-container {
   width: 100%;
   max-width: 96rem;
   margin-inline: auto;
-  padding-inline: max(var(--gutter, 1rem), env(safe-area-inset-left, 0px))
-    max(var(--gutter, 1rem), env(safe-area-inset-right, 0px));
+  padding-inline: max(var(--gutter, var(--page-gutter)), env(safe-area-inset-left, 0px))
+    max(var(--gutter, var(--page-gutter)), env(safe-area-inset-right, 0px));
 
   @media (min-width: 112.5rem) {
     max-width: 112rem;
+  }
+
+  @media (min-width: 2400px) {
+    max-width: 120rem;
   }
 }
 
@@ -148,7 +185,7 @@ body {
   stroke-dashoffset: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+@media (prefers-reduced-motion: no-preference) {
   .contour-line {
     animation: contour-march 16s linear infinite;
     animation-delay: calc(var(--i) * -1.3s);
@@ -407,6 +444,93 @@ body {
   }
 }
 
+/*
+  Critical radar in the header. Its blips are the dataset's critical assets, placed by their real
+  coordinates; each lights up as the sweep passes its bearing (delay set inline from the angle).
+*/
+.radar {
+  --radar-color: #ef4444;
+  --radar-period: 3.2s;
+  position: relative;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, transparent 0 32%, rgb(239 68 68 / 0.22) 33% 35%, transparent 36% 64%, rgb(239 68 68 / 0.22) 65% 67%, transparent 68%),
+    #1f1212;
+  box-shadow: inset 0 0 0 1px rgb(239 68 68 / 0.45), 0 0 12px -2px rgb(239 68 68 / 0.45);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, transparent 0deg 250deg, rgb(239 68 68 / 0.6) 360deg);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 1.5px);
+    border-radius: inherit;
+    background: var(--radar-color);
+  }
+}
+
+.radar-blip {
+  position: absolute;
+  z-index: 1;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 999px;
+  background: #ff8a8a;
+  box-shadow: 0 0 4px var(--radar-color);
+  opacity: 0.55;
+}
+
+@keyframes radar-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes radar-blip {
+  0% {
+    opacity: 1;
+    scale: 1.6;
+  }
+  60%,
+  100% {
+    opacity: 0.25;
+    scale: 1;
+  }
+}
+
+@keyframes ticker-in {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .radar::before {
+    animation: radar-spin var(--radar-period) linear infinite;
+  }
+
+  .radar-blip {
+    animation: radar-blip var(--radar-period) ease-out infinite;
+  }
+
+  .ticker-in {
+    animation: ticker-in 0.45s var(--ease-out-expo) both;
+  }
+}
+
 .leaflet-container .leaflet-control-attribution {
   border-top-left-radius: 0.5rem;
   background: rgb(20 20 20 / 0.72);
@@ -427,4 +551,88 @@ body {
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
+}
+
+/*
+  Mobile nav as a stack of pills, the vertical twin of the desktop joined row: each pill tucks
+  under the one above it (earlier pills sit on top), and on open they slide down out of the first
+  pill one after another. Unlayered, so it wins over the generic menu-item stagger in ui.css.
+*/
+[data-slot="menu-content"].nav-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 13rem;
+  padding: 0.5rem;
+}
+
+.nav-stack [data-slot="menu-item"] {
+  position: relative;
+  z-index: calc(20 - var(--i, 0));
+  min-height: 3rem;
+  margin-top: -0.625rem;
+  padding-inline: 1.125rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  border-radius: 0.875rem;
+  background: #171717;
+  box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.8);
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  /* Opaque tints only: a see-through fill would show the pill tucked underneath. */
+  &[data-highlighted] {
+    background: #16302c;
+    border-color: rgb(46 207 187 / 0.7);
+    box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.8);
+  }
+
+  &[aria-current="page"] {
+    background: #202020;
+  }
+
+  &[data-disabled] {
+    color: var(--color-muted-foreground);
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="menu-content"].nav-stack {
+    & [data-slot="menu-item"] {
+      transition:
+        opacity 0.18s ease-out,
+        translate 0.5s var(--ease-glass-open),
+        scale 0.5s var(--ease-glass-open),
+        background-color 0.12s ease,
+        border-color 0.12s ease;
+      transition-delay:
+        calc(var(--i, 0) * 0.04s),
+        calc(0.04s + var(--i, 0) * 0.05s),
+        calc(0.04s + var(--i, 0) * 0.05s),
+        0s,
+        0s;
+    }
+
+    /* Every pill starts collapsed behind the first one, a little smaller, like a deck. */
+    &[data-starting-style] [data-slot="menu-item"] {
+      opacity: 0;
+      translate: 0 calc(var(--i, 0) * (-100% + 0.625rem));
+      scale: calc(1 - var(--i, 0) * 0.04);
+    }
+
+    &[data-starting-style] [data-slot="menu-item"]:first-child {
+      opacity: 1;
+    }
+
+    /* Closing restacks quickly, last pill first. */
+    &[data-ending-style] [data-slot="menu-item"] {
+      opacity: 0;
+      translate: 0 calc(var(--i, 0) * (-100% + 0.625rem));
+      scale: calc(1 - var(--i, 0) * 0.04);
+      transition-duration: 0.12s, 0.2s, 0.2s, 0s, 0s;
+      transition-timing-function: ease-in;
+      transition-delay: 0s;
+    }
+  }
 }

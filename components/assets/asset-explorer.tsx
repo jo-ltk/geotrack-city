@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { SearchX } from "lucide-react";
+import { ArrowDownRight, SearchX } from "lucide-react";
 import { Panel } from "@/components/ui/panel";
 import {
   CATEGORY_OPTIONS,
@@ -53,9 +53,16 @@ export function AssetExplorer({
       aside={
         <p
           aria-live="polite"
-          className="shrink-0 rounded-full border border-white/10 px-2.5 py-1 font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase tabular-nums"
+          className="inline-flex h-8 shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-[#171717] px-3 font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase tabular-nums"
         >
-          {results.length} {results.length === 1 ? "result" : "results"}
+          <span
+            aria-hidden="true"
+            className="size-1.5 rounded-full bg-accent shadow-[0_0_8px] shadow-accent/70"
+          />
+          <span>
+            <span className="text-foreground">{results.length}</span>{" "}
+            {results.length === 1 ? "result" : "results"}
+          </span>
         </p>
       }
     >
@@ -68,22 +75,30 @@ export function AssetExplorer({
         />
       </div>
       {status === "ready" && results.length > 0 ? (
+        /*
+          Rows join vertically the way the header's pills join sideways: each row tucks its bottom
+          edge under the next, which draws on top in DOM order. The selected row is lifted so its
+          accent outline shows whole.
+        */
         <ul
           ref={listRef}
-          className="grid max-h-[26rem] min-h-0 flex-1 content-start gap-0.5 overflow-y-auto overscroll-contain p-2 [mask-image:linear-gradient(to_bottom,transparent,black_8px,black_calc(100%-14px),transparent)] md:max-h-[22rem] md:grid-cols-2 md:gap-x-2 lg:max-h-none lg:grid-cols-1 lg:gap-x-0"
+          className="grid max-h-[26rem] min-h-0 flex-1 content-start overflow-y-auto overscroll-contain px-3 pt-3 pb-4 [mask-image:linear-gradient(to_bottom,transparent,black_8px,black_calc(100%-14px),transparent)] md:max-h-[22rem] lg:max-h-none sm:px-4"
         >
           {results.map((asset) => {
             const selected = asset.id === selectedId;
             return (
-              <li key={asset.id}>
+              <li
+                key={asset.id}
+                className={`relative -mt-2.5 first:mt-0 has-[:focus-visible]:z-20 ${selected ? "z-10" : ""}`}
+              >
                 <button
                   type="button"
                   aria-current={selected ? "true" : undefined}
                   onClick={() => onSelect(asset.id)}
-                  className={`group flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-[background-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+                  className={`group flex min-h-14 w-full items-center gap-3 rounded-[0.875rem] border px-4 pt-3 pb-[1.375rem] text-left text-sm shadow-[0_6px_14px_-8px_rgb(0_0_0/0.8)] transition-colors duration-150 in-[li:last-child]:pb-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
                     selected
-                      ? "bg-accent/12 shadow-[inset_0_0_0_1px] shadow-accent/70"
-                      : "hover:bg-white/[0.05]"
+                      ? "border-accent/70 bg-[#16302c]"
+                      : "border-white/15 bg-[#171717] hover:border-white/35 hover:bg-[#1d1d1d]"
                   }`}
                 >
                   <span
@@ -101,10 +116,20 @@ export function AssetExplorer({
                     </span>
                   </span>
                   <span
-                    className={`hidden shrink-0 text-xs min-[400px]:inline ${selected ? "text-foreground" : "text-muted-foreground"}`}
+                    className={`hidden shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[0.625rem] tracking-wider uppercase min-[400px]:inline ${
+                      selected
+                        ? "bg-accent/15 text-foreground"
+                        : "bg-white/[0.06] text-muted-foreground"
+                    }`}
                   >
                     {labelFor(STATUS_OPTIONS, asset.status)}
                   </span>
+                  <ArrowDownRight
+                    aria-hidden="true"
+                    className={`size-3.5 shrink-0 text-accent transition-opacity ${
+                      selected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                    }`}
+                  />
                 </button>
               </li>
             );

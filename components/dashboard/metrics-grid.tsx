@@ -1,6 +1,10 @@
+"use client";
+
+import { useRef } from "react";
 import { Activity, Boxes, TriangleAlert, Wrench } from "lucide-react";
 import { EMPTY_TOTALS, STATUS_COLORS } from "@/lib/constants";
 import type { AssetTotals } from "@/types/asset";
+import { useScrollStack } from "@/hooks/use-scroll-stack";
 import { MetricCard } from "./metric-card";
 
 interface MetricsGridProps {
@@ -12,11 +16,16 @@ export function MetricsGrid({
   totals = EMPTY_TOTALS,
   loading,
 }: MetricsGridProps) {
+  const stackRef = useRef<HTMLElement>(null);
+  useScrollStack(stackRef);
+
   return (
+    /* Phones: one column that stacks as you scroll (see MetricCard). From sm: the joined grid. */
     <section
+      ref={stackRef}
       aria-label="Key metrics"
       aria-busy={loading}
-      className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+      className="flex flex-col gap-4 sm:grid sm:grid-cols-2 sm:gap-x-0 sm:gap-y-4 lg:grid-cols-4"
     >
       <MetricCard
         index={0}

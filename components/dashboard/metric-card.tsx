@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Meter, MeterValue } from "@ui-sdk/react/meter";
+import { pillSurface } from "@/components/ui/pill";
 import { useCountUp } from "@/hooks/use-count-up";
 
 interface MetricCardProps {
@@ -16,6 +17,17 @@ interface MetricCardProps {
   share?: { of: number; color: string };
   breakdown?: { label: string; value: number; color: string }[];
 }
+
+/*
+  Cards join like the header's pills: each tucks 1rem under the next card, which draws on top in
+  DOM order, and pads its start to clear the overlap. Two per row from sm, four from lg.
+*/
+const JOINED = "sm:-ms-4 sm:ps-9 xl:ps-10";
+const JOIN: Record<number, string> = {
+  1: JOINED,
+  2: "lg:-ms-4 lg:ps-9 xl:ps-10",
+  3: JOINED,
+};
 
 const RING_R = 42;
 const RING_C = 2 * Math.PI * RING_R;
@@ -122,11 +134,15 @@ export function MetricCard({
 
   return (
     <article
-      style={{ animationDelay: `${240 + index * 70}ms` }}
-      className={`animate-rise flex min-w-0 flex-col justify-between gap-3 rounded-[1.5rem] p-4 sm:gap-5 sm:rounded-[1.75rem] sm:p-5 xl:p-6 ${
-        featured
-          ? "bg-mint text-ink"
-          : "border border-white/[0.08] bg-card/70 backdrop-blur-md"
+      style={
+        { animationDelay: `${240 + index * 70}ms`, "--stack-i": index } as CSSProperties
+      }
+      /*
+        Below sm the cards pin under the header, each 0.75rem lower than the last so the edges of
+        the covered cards peek out; useScrollStack shrinks them from the top edge.
+      */
+      className={`animate-rise flex min-w-0 origin-top flex-col justify-between gap-3 rounded-[1.5rem] p-4 max-sm:sticky max-sm:top-[calc(var(--header-height)+0.75rem+var(--stack-i)*0.75rem)] max-sm:shadow-[0_-10px_24px_-14px_rgb(0_0_0/0.9)] sm:gap-5 sm:rounded-[1.75rem] sm:p-5 xl:p-6 ${JOIN[index] ?? ""} ${
+        featured ? "bg-mint text-ink" : pillSurface
       }`}
     >
       <div className="flex items-start justify-between gap-3">

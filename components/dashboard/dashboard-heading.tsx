@@ -1,12 +1,20 @@
+import { liveDot, pillSurface } from "@/components/ui/pill";
+
 interface DashboardHeadingProps {
   assetCount: number | null;
   zoneCount: number | null;
 }
 
+/*
+  Facts read as the header's joined pill row from md up; narrower, they wrap, so they sit apart
+  there (a joined row that wraps leaves a pill tucked under nothing).
+*/
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <li className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm backdrop-blur-sm">
-      <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+    <li
+      className={`relative flex h-10 items-center gap-2 rounded-xl ${pillSurface} px-4 text-sm md:-ms-3 md:ps-6 md:pe-7 md:first:ms-0 md:first:ps-5 md:last:pe-4`}
+    >
+      <span className={liveDot} aria-hidden="true" />
       <span className="font-medium text-foreground">{label}</span>
       <span className="text-muted-foreground">{value}</span>
     </li>
@@ -34,7 +42,7 @@ export function DashboardHeading({
       </div>
       <ul
         aria-label="Dataset"
-        className="animate-rise flex flex-wrap gap-2 [animation-delay:180ms]"
+        className="animate-rise flex flex-wrap gap-2 [animation-delay:180ms] md:gap-0"
       >
         <Fact label="Data source" value="GeoJSON (local)" />
         <Fact label="Last updated" value="Not available" />

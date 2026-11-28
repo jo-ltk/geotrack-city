@@ -24,7 +24,20 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function loadGeoData(): Promise<{ assets: Asset[]; zones: Zone[] }> {
+type GeoData = { assets: Asset[]; zones: Zone[] };
+
+let geoDataRequest: Promise<GeoData> | null = null;
+
+/* One shared request: the header and the dashboard both read the dataset. A failure is not cached. */
+export function loadGeoData(): Promise<GeoData> {
+  geoDataRequest ??= fetchGeoData().catch((error) => {
+    geoDataRequest = null;
+    throw error;
+  });
+  return geoDataRequest;
+}
+
+async function fetchGeoData(): Promise<GeoData> {
   const [assetData, zoneData] = await Promise.all([
     fetchJson<AssetFeatureCollection>("/data/assets.geojson"),
     fetchJson<ZoneFeatureCollection>("/data/zones.geojson"),
