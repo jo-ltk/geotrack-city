@@ -2,7 +2,6 @@ import type {
   AssetCategory,
   AssetFilters,
   AssetStatus,
-  AssetTotals,
   AssetZone,
   LayerId,
   LayerVisibility,
@@ -42,13 +41,6 @@ export const DEFAULT_FILTERS: AssetFilters = {
   zone: "all",
 };
 
-export const EMPTY_TOTALS: AssetTotals = {
-  total: 0,
-  active: 0,
-  maintenance: 0,
-  critical: 0,
-};
-
 export const ASSET_LAYERS: { id: LayerId; label: string }[] = [
   { id: "street-light", label: "Street Lights" },
   { id: "cctv-camera", label: "CCTV Cameras" },
@@ -70,6 +62,8 @@ export const DEFAULT_LAYER_VISIBILITY: LayerVisibility = {
   "zone-boundaries": true,
 };
 
+// Leaflet writes these into SVG attributes, which can't read CSS variables; keep in step with
+// --color-operational / --color-maintenance / --color-critical in globals.css.
 export const STATUS_COLORS: Record<AssetStatus, string> = {
   operational: "#22c55e",
   maintenance: "#f97316",
@@ -85,6 +79,3 @@ export function labelFor<T extends string>(
   return options.find((option) => option.value === value)?.label ?? value;
 }
 
-// Where the details bar floats over a small map, the marker popup would repeat it and collide with the map controls.
-export const COMPACT_MAP_QUERY =
-  "(min-width: 1024px) and (max-width: 1535px), (min-width: 1024px) and (max-height: 899px)";

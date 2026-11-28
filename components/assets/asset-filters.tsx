@@ -33,26 +33,23 @@ interface FilterSelectProps<T extends string> {
   options: { value: T; label: string }[];
   value: T | "all";
   onChange: (value: T | "all") => void;
-  first?: boolean;
+  className?: string;
 }
 
-/*
-  One pill in the joined filter row. Unfiltered, it reads as the field's name ("Status"); once
-  set, it shows the chosen value with the header's live dot, so active filters stand out.
-*/
+// Unfiltered, a pill shows the field's name ("Status"); once set, the chosen value and a dot.
 function FilterSelect<T extends string>({
   label,
   allLabel,
   options,
   value,
   onChange,
-  first = false,
+  className = "",
 }: FilterSelectProps<T>) {
   const items = [{ value: "all", label: allLabel }, ...options];
   const active = value !== "all";
 
   return (
-    <Field className={`relative min-w-0 flex-1 ${first ? "" : "-ms-3"}`}>
+    <Field className={`relative min-w-0 ${className}`}>
       <FieldLabel className="sr-only">{label}</FieldLabel>
       <Select
         items={items}
@@ -60,9 +57,9 @@ function FilterSelect<T extends string>({
         onValueChange={(next) => next && onChange(next as T | "all")}
       >
         <SelectTrigger
-          className={`${pill} w-full min-w-0 justify-between pe-3 sm:pe-4 data-open:border-accent/70 ${
-            first ? "ps-3 sm:ps-5" : "ps-5 sm:ps-6"
-          } ${active ? "" : "text-muted-foreground"}`}
+          className={`${pill} w-full min-w-0 justify-between ps-5 pe-3 sm:pe-4 data-open:border-accent/70 ${
+            active ? "" : "text-muted-foreground"
+          }`}
         >
           <span className="flex min-w-0 items-center gap-2">
             {active && (
@@ -102,15 +99,16 @@ export function AssetFilterControls({
 }: AssetFiltersProps) {
   return (
     <div className="flex flex-col gap-2.5">
-      {/* Search with Clear joined to its end, like the header's data pill and Sync. */}
+      {/* Clear resets the search and all three filters. */}
       <div className="flex items-center">
         <Field className="min-w-0 flex-1">
-          <FieldLabel className="sr-only">Search</FieldLabel>
-          <InputGroup className="h-11 rounded-xl border-white/15 bg-[#171717] ps-4 pe-7">
+          <FieldLabel className="sr-only">Search assets by name, ID or address</FieldLabel>
+          <InputGroup className="h-11 rounded-xl border-white/15 bg-pill ps-3 pe-5 sm:ps-4 sm:pe-6">
             <Search aria-hidden="true" />
             <Input
               type="search"
-              placeholder="Search assets by name or ID"
+              placeholder="Search name, ID or address"
+              className="text-ellipsis placeholder:text-sm"
               value={filters.query}
               onValueChange={(query) => onFiltersChange({ ...filters, query })}
             />
@@ -122,36 +120,46 @@ export function AssetFilterControls({
           onClick={onClear}
           disabled={!hasActiveFilters}
           aria-label="Clear filters"
-          className={`${pillCta} disabled:cursor-not-allowed disabled:border disabled:border-white/15 disabled:bg-[#171717] disabled:text-muted-foreground`}
+          className={`${pillCta} disabled:cursor-not-allowed disabled:border disabled:border-white/15 disabled:bg-pill disabled:text-muted-foreground`}
         >
           <X className="size-4" aria-hidden="true" />
-          <span className="max-[359px]:sr-only">Clear</span>
+          <span className="max-sm:sr-only">Clear</span>
         </button>
       </div>
 
-      <div className="flex">
-        <FilterSelect
-          first
-          label="Category"
-          allLabel="All categories"
-          options={CATEGORY_OPTIONS}
-          value={filters.category}
-          onChange={(category) => onFiltersChange({ ...filters, category })}
-        />
-        <FilterSelect
-          label="Status"
-          allLabel="All statuses"
-          options={STATUS_OPTIONS}
-          value={filters.status}
-          onChange={(status) => onFiltersChange({ ...filters, status })}
-        />
-        <FilterSelect
-          label="Zone"
-          allLabel="All zones"
-          options={ZONE_OPTIONS}
-          value={filters.zone}
-          onChange={(zone) => onFiltersChange({ ...filters, zone })}
-        />
+      {/*
+        In a narrow explorer, Category takes its own row and Status and Zone share the next, so long
+        values like "Waste Collection Point" have room. From 36rem the three join in one row.
+      */}
+      <div className="@container">
+        <div className="flex flex-col gap-2 @xl:flex-row @xl:gap-0">
+          <FilterSelect
+            className="@xl:flex-auto"
+            label="Category"
+            allLabel="All categories"
+            options={CATEGORY_OPTIONS}
+            value={filters.category}
+            onChange={(category) => onFiltersChange({ ...filters, category })}
+          />
+          <div className="flex min-w-0 @xl:contents">
+            <FilterSelect
+              className="flex-auto @xl:-ms-3"
+              label="Status"
+              allLabel="All statuses"
+              options={STATUS_OPTIONS}
+              value={filters.status}
+              onChange={(status) => onFiltersChange({ ...filters, status })}
+            />
+            <FilterSelect
+              className="-ms-3 flex-auto"
+              label="Zone"
+              allLabel="All zones"
+              options={ZONE_OPTIONS}
+              value={filters.zone}
+              onChange={(zone) => onFiltersChange({ ...filters, zone })}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

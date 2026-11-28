@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { MapPin, MousePointerClick } from "lucide-react";
 import { Button } from "@ui-sdk/react/button";
 import { Panel } from "@/components/ui/panel";
@@ -15,8 +15,9 @@ import { AssetEmptyState } from "./asset-empty-state";
 
 interface AssetDetailsProps {
   asset: Asset | null;
+  ref?: Ref<HTMLElement>;
   className?: string;
-  onShowOnMap?: () => void;
+  onShowOnMap: () => void;
 }
 
 function Detail({
@@ -38,16 +39,21 @@ function Detail({
   );
 }
 
-export function AssetDetails({ asset, className = "", onShowOnMap }: AssetDetailsProps) {
+function orNotRecorded(value: string | null) {
+  return value ?? <span className="text-muted-foreground">Not recorded</span>;
+}
+
+export function AssetDetails({ asset, ref, className = "", onShowOnMap }: AssetDetailsProps) {
   return (
     <Panel
+      ref={ref}
       title="Asset Details"
       titleId="asset-details-heading"
       eyebrow="Selection"
       className={`${className} ${asset ? "" : "max-lg:hidden"}`}
       headerClassName={asset ? "" : "lg:sr-only"}
       aside={
-        asset && onShowOnMap ? (
+        asset ? (
           <Button type="button" data-size="sm" onClick={onShowOnMap} className="shrink-0 lg:hidden">
             <MapPin aria-hidden="true" />
             Show on map
@@ -56,14 +62,16 @@ export function AssetDetails({ asset, className = "", onShowOnMap }: AssetDetail
       }
     >
       {asset ? (
-        // Lays out by the card's own width (container queries), since the card
-        // is a full-width block below lg and a variable-width bar over the map from lg.
+        // Container queries: the card is full width below lg and a variable-width bar from lg.
+        // Focusable so keyboard users can scroll it when the record overflows the floating bar.
         <div
           key={asset.id}
-          className="@container animate-rise min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-5 sm:pb-5 [animation-duration:0.5s]"
+          tabIndex={0}
+          role="group"
+          aria-label={`${asset.name} record`}
+          className="@container animate-rise focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-5 sm:pb-5 [animation-duration:0.5s]"
         >
           <div className="space-y-4 @xl:grid @xl:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] @xl:items-start @xl:gap-x-6 @xl:space-y-0 @3xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-            {/* Stays in view while the details beside it scroll. */}
             <div className="space-y-2 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 @xl:sticky @xl:top-0">
               <h3 className="font-display text-lg leading-snug font-semibold">
                 {asset.name}
@@ -83,27 +91,26 @@ export function AssetDetails({ asset, className = "", onShowOnMap }: AssetDetail
                   {labelFor(STATUS_OPTIONS, asset.status)}
                 </span>
               </div>
-              {/* Short facts live in the card so the left column is filled; long text goes on the right. */}
               <dl className="mt-4! grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/[0.08] pt-3.5 @md:grid-cols-3 @xl:grid-cols-1">
                 <Detail term="Category">
                   {labelFor(CATEGORY_OPTIONS, asset.category)}
                 </Detail>
                 <Detail term="Zone">{labelFor(ZONE_OPTIONS, asset.zone)}</Detail>
-                <Detail term="Installed">{formatDate(asset.installationDate)}</Detail>
+                <Detail term="Installed">
+                  {orNotRecorded(asset.installationDate && formatDate(asset.installationDate))}
+                </Detail>
               </dl>
             </div>
-            {/* Side by side, the top padding matches the card's (1rem + 1px border) so the first row lines up with the asset name. */}
+            {/* Side by side, the top padding matches the card's (1rem + 1px border) to align rows. */}
             <dl className="grid grid-cols-1 items-start gap-x-5 gap-y-3.5 @md:grid-cols-2 @xl:grid-cols-1 @xl:pt-[calc(1rem+1px)] @4xl:grid-cols-2">
               <Detail term="Coordinates">
                 <span className="font-mono text-[0.8125rem]">
                   {formatCoordinates(asset.coordinates)}
                 </span>
               </Detail>
-              <Detail term="Address">
-                {asset.address}
-              </Detail>
+              <Detail term="Address">{orNotRecorded(asset.address)}</Detail>
               <Detail term="Description" wide>
-                <span className="text-white/80">{asset.description}</span>
+                <span className="text-white/80">{orNotRecorded(asset.description)}</span>
               </Detail>
             </dl>
           </div>

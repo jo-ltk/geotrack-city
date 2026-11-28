@@ -10,7 +10,7 @@ export function ZoneLayers({ zones }: { zones: Zone[] }) {
     <Pane name="zones" style={{ zIndex: 400 }}>
       {zones.map((zone) => (
         <Polygon
-          key={zone.id}
+          key={zone.slug}
           pane="zones"
           positions={zone.rings.map((ring) => ring.map(toLatLng))}
           pathOptions={{

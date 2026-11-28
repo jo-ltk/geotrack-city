@@ -1,11 +1,10 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import { latLngBounds, type Map as LeafletMap } from "leaflet";
 import { MapContainer, ScaleControl, TileLayer, useMap } from "react-leaflet";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { COMPACT_MAP_QUERY } from "@/lib/constants";
 import { toLatLng } from "@/lib/geo-utils";
 import type { Asset, Zone } from "@/types/asset";
 import { AssetMarkers } from "./asset-markers";
@@ -18,6 +17,8 @@ export interface AssetMapProps {
   zones: Zone[];
   showZones: boolean;
   selectedAsset: Asset | null;
+  focusRequest: number;
+  detailsRef: RefObject<HTMLElement | null>;
   onSelect: (id: string) => void;
   onMapReady: (controller: MapController | null) => void;
 }
@@ -28,39 +29,40 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// How far the floating details bar covers the map's bottom edge (0 when it sits below the map).
-function coveredBottom(map: LeafletMap) {
-  const card = document
-    .getElementById("asset-details-heading")
-    ?.closest("section")
-    ?.getBoundingClientRect();
-  if (!card) return 0;
+// How far the details card covers the map's bottom edge: from lg it floats over the map.
+function coveredBottom(map: LeafletMap, details: HTMLElement | null) {
+  if (!details) return 0;
+  const card = details.getBoundingClientRect();
   const box = map.getContainer().getBoundingClientRect();
   const overlaps =
-    card.left < box.right &&
-    card.right > box.left &&
-    card.top < box.bottom &&
-    card.bottom > box.top;
+    card.left < box.right && card.right > box.left && card.top < box.bottom && card.bottom > box.top;
   return overlaps ? Math.max(0, box.bottom - card.top) : 0;
 }
 
-function FlyToSelected({ asset }: { asset: Asset | null }) {
+interface FlyToSelectedProps {
+  asset: Asset | null;
+  request: number;
+  detailsRef: RefObject<HTMLElement | null>;
+}
+
+// Runs on every selection request, so picking the selected asset again re-centres it.
+function FlyToSelected({ asset, request, detailsRef }: FlyToSelectedProps) {
   const map = useMap();
   const lng = asset?.coordinates[0];
   const lat = asset?.coordinates[1];
   useEffect(() => {
     if (lng === undefined || lat === undefined) return;
     const zoom = Math.max(map.getZoom(), 14);
-    // Park the marker low in the free part of the map so its popup opens clear of the legend and controls.
+    // Park the marker in the lower part of the uncovered map so its popup opens above it,
+    // clear of the legend card and the details card.
     const height = map.getSize().y;
-    const free = height - coveredBottom(map);
-    const popup = !window.matchMedia(COMPACT_MAP_QUERY).matches;
-    const markerY = popup ? Math.max(Math.min(free * 0.75, free - 56), 120) : free / 2;
+    const free = height - coveredBottom(map, detailsRef.current);
+    const markerY = Math.max(Math.min(free * 0.75, free - 56), 140);
     const point = map.project([lat, lng], zoom).add([0, height / 2 - markerY]);
     const center = map.unproject(point, zoom);
     if (prefersReducedMotion()) map.setView(center, zoom, { animate: false });
     else map.flyTo(center, zoom, { duration: 0.8 });
-  }, [map, lng, lat]);
+  }, [map, lng, lat, request, detailsRef]);
   return null;
 }
 
@@ -131,6 +133,8 @@ export default function AssetMap({
   zones,
   showZones,
   selectedAsset,
+  focusRequest,
+  detailsRef,
   onSelect,
   onMapReady,
 }: AssetMapProps) {
@@ -161,9 +165,10 @@ export default function AssetMap({
       <AssetMarkers
         assets={visibleAssets}
         selectedId={selectedAsset?.id ?? null}
+        focusRequest={focusRequest}
         onSelect={onSelect}
       />
-      <FlyToSelected asset={selectedAsset} />
+      <FlyToSelected asset={selectedAsset} request={focusRequest} detailsRef={detailsRef} />
       <ResizeWatcher />
       {touch && <TouchGestureHint />}
       <ScaleControl position="bottomright" imperial={false} />

@@ -4,29 +4,24 @@ import { useEffect, useRef } from "react";
 import type { CircleMarker as LeafletCircleMarker } from "leaflet";
 import { CircleMarker, Pane, Popup } from "react-leaflet";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import {
-  CATEGORY_OPTIONS,
-  COMPACT_MAP_QUERY,
-  STATUS_COLORS,
-  STATUS_OPTIONS,
-  labelFor,
-} from "@/lib/constants";
+import { STATUS_COLORS, STATUS_OPTIONS, labelFor } from "@/lib/constants";
 import { toLatLng } from "@/lib/geo-utils";
 import type { Asset } from "@/types/asset";
 
 interface AssetMarkersProps {
   assets: Asset[];
   selectedId: string | null;
+  focusRequest: number;
   onSelect: (id: string) => void;
 }
 
 export function AssetMarkers({
   assets,
   selectedId,
+  focusRequest,
   onSelect,
 }: AssetMarkersProps) {
   const touch = useMediaQuery("(pointer: coarse)");
-  const compact = useMediaQuery(COMPACT_MAP_QUERY);
   const markers = useRef(new Map<string, LeafletCircleMarker>());
 
   useEffect(() => {
@@ -34,7 +29,7 @@ export function AssetMarkers({
     const marker = markers.current.get(selectedId);
     marker?.bringToFront();
     marker?.openPopup();
-  }, [selectedId]);
+  }, [selectedId, focusRequest]);
 
   const selectedAsset = assets.find((asset) => asset.id === selectedId);
 
@@ -86,23 +81,19 @@ export function AssetMarkers({
               fillColor: STATUS_COLORS[asset.status],
               fillOpacity: 1,
             }}
-            eventHandlers={{ click: () => onSelect(asset.id) }}
+            eventHandlers={{
+              click: () => onSelect(asset.id),
+              add: (event) => event.target.getElement()?.setAttribute("data-asset-id", asset.id),
+            }}
           >
-            {!compact && (
-            <Popup pane="popupPane" autoPan={false} maxWidth={280} minWidth={0}>
+            {/* Kept short: the details card shows the full record at every width. */}
+            <Popup pane="popupPane" autoPan={false} maxWidth={240} minWidth={0}>
               <p className="asset-popup-title">{asset.name}</p>
-              <dl className="asset-popup-list">
-                <dt>ID</dt>
-                <dd>{asset.id}</dd>
-                <dt>Category</dt>
-                <dd>{labelFor(CATEGORY_OPTIONS, asset.category)}</dd>
-                <dt>Status</dt>
-                <dd>{labelFor(STATUS_OPTIONS, asset.status)}</dd>
-                <dt>Address</dt>
-                <dd>{asset.address}</dd>
-              </dl>
+              <p className="asset-popup-meta">
+                <span className="font-mono">{asset.id}</span> ·{" "}
+                {labelFor(STATUS_OPTIONS, asset.status)}
+              </p>
             </Popup>
-            )}
           </CircleMarker>
         );
       })}

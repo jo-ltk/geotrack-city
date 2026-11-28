@@ -5,10 +5,7 @@ interface DashboardHeadingProps {
   zoneCount: number | null;
 }
 
-/*
-  Facts read as the header's joined pill row from md up; narrower, they wrap, so they sit apart
-  there (a joined row that wraps leaves a pill tucked under nothing).
-*/
+// Joined like the header's pills from md up; narrower they wrap, so they sit apart.
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <li
@@ -45,7 +42,6 @@ export function DashboardHeading({
         className="animate-rise flex flex-wrap gap-2 [animation-delay:180ms] md:gap-0"
       >
         <Fact label="Data source" value="GeoJSON (local)" />
-        <Fact label="Last updated" value="Not available" />
         <Fact label="Zones" value={zoneCount === null ? "—" : String(zoneCount)} />
         <Fact
           label="Assets"

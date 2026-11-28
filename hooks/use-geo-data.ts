@@ -1,26 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { loadGeoData } from "@/lib/data";
-import type { Asset, Zone } from "@/types/asset";
+import type { GeoData } from "@/types/asset";
 
-type GeoDataState =
+export type GeoDataState =
   | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; assets: Asset[]; zones: Zone[] };
+  | { status: "error"; message: string }
+  | ({ status: "ready" } & GeoData);
 
-export function useGeoData(): GeoDataState {
+export function useGeoData() {
   const [state, setState] = useState<GeoDataState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    loadGeoData()
-      .then((data) => !cancelled && setState({ status: "ready", ...data }))
-      .catch(() => !cancelled && setState({ status: "error" }));
+    loadGeoData().then(
+      (data) => {
+        if (!cancelled) setState({ status: "ready", ...data });
+      },
+      (error: unknown) => {
+        if (!cancelled) {
+          const message = error instanceof Error ? error.message : "Unknown error.";
+          setState({ status: "error", message });
+        }
+      },
+    );
     return () => {
       cancelled = true;
     };
+  }, [attempt]);
+
+  const retry = useCallback(() => {
+    setState({ status: "loading" });
+    setAttempt((n) => n + 1);
   }, []);
 
-  return state;
+  return [state, retry] as const;
 }

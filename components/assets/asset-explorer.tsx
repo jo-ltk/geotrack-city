@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowDownRight, SearchX } from "lucide-react";
+import { ArrowDownRight, Database, LoaderCircle, RotateCw, SearchX } from "lucide-react";
+import { Button } from "@ui-sdk/react/button";
 import { Panel } from "@/components/ui/panel";
+import { liveDot, pillSurface } from "@/components/ui/pill";
 import {
   CATEGORY_OPTIONS,
   DEFAULT_FILTERS,
@@ -10,33 +12,84 @@ import {
   STATUS_OPTIONS,
   labelFor,
 } from "@/lib/constants";
-import { isDefaultFilters } from "@/lib/filters";
+import { hasActiveFilters } from "@/lib/filters";
 import type { Asset, AssetFilters } from "@/types/asset";
 import { AssetEmptyState } from "./asset-empty-state";
 import { AssetFilterControls } from "./asset-filters";
 
 interface AssetExplorerProps {
   status: "loading" | "error" | "ready";
+  datasetSize: number;
   results: Asset[];
   filters: AssetFilters;
   onFiltersChange: (filters: AssetFilters) => void;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onRetry: () => void;
   className?: string;
+}
+
+function ExplorerEmptyState({
+  status,
+  datasetSize,
+  onRetry,
+}: Pick<AssetExplorerProps, "status" | "datasetSize" | "onRetry">) {
+  if (status === "loading") {
+    return (
+      <AssetEmptyState
+        icon={LoaderCircle}
+        title="Loading geographic data…"
+        description="Fetching the asset and zone GeoJSON files."
+      />
+    );
+  }
+  if (status === "error") {
+    return (
+      <AssetEmptyState
+        icon={Database}
+        title="Asset records unavailable"
+        description="The GIS dataset failed to load."
+        action={
+          <Button type="button" data-size="sm" onClick={onRetry}>
+            <RotateCw aria-hidden="true" />
+            Retry
+          </Button>
+        }
+      />
+    );
+  }
+  if (datasetSize === 0) {
+    return (
+      <AssetEmptyState
+        icon={Database}
+        title="No assets in the dataset"
+        description="The GeoJSON file loaded but contains no valid asset records."
+      />
+    );
+  }
+  return (
+    <AssetEmptyState
+      icon={SearchX}
+      title="No assets match your filters."
+      description="Try a different search or clear the filters."
+    />
+  );
 }
 
 export function AssetExplorer({
   status,
+  datasetSize,
   results,
   filters,
   onFiltersChange,
   selectedId,
   onSelect,
+  onRetry,
   className,
 }: AssetExplorerProps) {
   const listRef = useRef<HTMLUListElement>(null);
-  const hasActiveFilters = !isDefaultFilters(filters, DEFAULT_FILTERS);
 
+  // Keeps a pick made on the map visible in the list.
   useEffect(() => {
     if (!selectedId) return;
     listRef.current
@@ -46,6 +99,7 @@ export function AssetExplorer({
 
   return (
     <Panel
+      id="assets"
       title="Asset Explorer"
       titleId="asset-explorer-heading"
       eyebrow="Inventory"
@@ -53,12 +107,9 @@ export function AssetExplorer({
       aside={
         <p
           aria-live="polite"
-          className="inline-flex h-8 shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-[#171717] px-3 font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase tabular-nums"
+          className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-xl ${pillSurface} px-3 font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase tabular-nums`}
         >
-          <span
-            aria-hidden="true"
-            className="size-1.5 rounded-full bg-accent shadow-[0_0_8px] shadow-accent/70"
-          />
+          <span aria-hidden="true" className={liveDot} />
           <span>
             <span className="text-foreground">{results.length}</span>{" "}
             {results.length === 1 ? "result" : "results"}
@@ -69,7 +120,7 @@ export function AssetExplorer({
       <div className="border-b border-white/[0.07] px-4 pb-4 sm:px-5 sm:pb-5">
         <AssetFilterControls
           filters={filters}
-          hasActiveFilters={hasActiveFilters}
+          hasActiveFilters={hasActiveFilters(filters)}
           onFiltersChange={onFiltersChange}
           onClear={() => onFiltersChange(DEFAULT_FILTERS)}
         />
@@ -77,12 +128,11 @@ export function AssetExplorer({
       {status === "ready" && results.length > 0 ? (
         /*
           Rows join vertically the way the header's pills join sideways: each row tucks its bottom
-          edge under the next, which draws on top in DOM order. The selected row is lifted so its
-          accent outline shows whole.
+          edge under the next. The selected row is lifted so its accent outline shows whole.
         */
         <ul
           ref={listRef}
-          className="grid min-w-0 max-h-[26rem] min-h-0 flex-1 grid-cols-1 content-start overflow-y-auto overscroll-contain px-3 pt-3 pb-4 [mask-image:linear-gradient(to_bottom,transparent,black_8px,black_calc(100%-14px),transparent)] md:max-h-[22rem] lg:max-h-none sm:px-4"
+          className="grid max-h-[26rem] min-h-0 min-w-0 flex-1 grid-cols-1 content-start overflow-y-auto overscroll-contain px-3 pt-3 pb-4 [mask-image:linear-gradient(to_bottom,transparent,black_8px,black_calc(100%-14px),transparent)] sm:px-4 md:max-h-[22rem] lg:max-h-none"
         >
           {results.map((asset) => {
             const selected = asset.id === selectedId;
@@ -97,8 +147,8 @@ export function AssetExplorer({
                   onClick={() => onSelect(asset.id)}
                   className={`group flex min-h-14 w-full items-center gap-3 rounded-[0.875rem] border px-4 pt-3 pb-[1.375rem] text-left text-sm shadow-[0_6px_14px_-8px_rgb(0_0_0/0.8)] transition-colors duration-150 in-[li:last-child]:pb-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
                     selected
-                      ? "border-accent/70 bg-[#16302c]"
-                      : "border-white/15 bg-[#171717] hover:border-white/35 hover:bg-[#1d1d1d]"
+                      ? "border-accent/70 bg-selected"
+                      : "border-white/15 bg-pill hover:border-white/35 hover:bg-pill-hover"
                   }`}
                 >
                   <span
@@ -107,9 +157,7 @@ export function AssetExplorer({
                     style={{ backgroundColor: STATUS_COLORS[asset.status] }}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">
-                      {asset.name}
-                    </span>
+                    <span className="block truncate font-medium">{asset.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">
                       <span className="font-mono">{asset.id}</span> ·{" "}
                       {labelFor(CATEGORY_OPTIONS, asset.category)}
@@ -135,24 +183,8 @@ export function AssetExplorer({
             );
           })}
         </ul>
-      ) : status === "loading" ? (
-        <AssetEmptyState
-          icon={SearchX}
-          title="Loading geographic data..."
-          description="Fetching the GIS dataset."
-        />
-      ) : status === "error" ? (
-        <AssetEmptyState
-          icon={SearchX}
-          title="Unable to load GIS dataset."
-          description="No asset records are available."
-        />
       ) : (
-        <AssetEmptyState
-          icon={SearchX}
-          title="No assets match your filters."
-          description="Try a different search or clear the filters."
-        />
+        <ExplorerEmptyState status={status} datasetSize={datasetSize} onRetry={onRetry} />
       )}
     </Panel>
   );

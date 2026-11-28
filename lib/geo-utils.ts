@@ -1,8 +1,6 @@
-import type { Zone } from "@/types/asset";
+import type { Position, Zone } from "@/types/asset";
 
-type Position = [longitude: number, latitude: number];
-
-/** Ray casting; `ring` and `point` are both [lng, lat]. */
+// Ray casting on [lng, lat] pairs. A point exactly on an edge is not guaranteed either way.
 export function pointInRing(point: Position, ring: Position[]): boolean {
   const [x, y] = point;
   let inside = false;

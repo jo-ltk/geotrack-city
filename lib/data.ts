@@ -2,78 +2,158 @@ import { CATEGORY_OPTIONS, STATUS_OPTIONS, ZONE_OPTIONS } from "@/lib/constants"
 import { findZone } from "@/lib/geo-utils";
 import type {
   Asset,
-  AssetFeatureCollection,
   AssetTotals,
+  GeoData,
+  Position,
+  RejectedRecord,
   Zone,
-  ZoneFeatureCollection,
 } from "@/types/asset";
 
-function slugFor<T extends string>(
-  options: { value: T; label: string }[],
-  label: string,
-  what: string,
-): T {
-  const match = options.find((option) => option.label === label);
-  if (!match) throw new Error(`Unknown ${what}: ${label}`);
-  return match.value;
+const ASSETS_FILE = "assets.geojson";
+const ZONES_FILE = "zones.geojson";
+
+type Result<T> = { ok: true; value: T } | { ok: false; reason: string };
+
+const ok = <T>(value: T): Result<T> => ({ ok: true, value });
+const fail = <T>(reason: string): Result<T> => ({ ok: false, reason });
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  return (await response.json()) as T;
+function text(value: unknown): string | null {
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
 }
 
-type GeoData = { assets: Asset[]; zones: Zone[] };
+function toPosition(value: unknown): Position | null {
+  if (!Array.isArray(value) || value.length < 2) return null;
+  const [lng, lat] = value;
+  if (typeof lng !== "number" || typeof lat !== "number") return null;
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null;
+  if (lng < -180 || lng > 180 || lat < -90 || lat > 90) return null;
+  return [lng, lat];
+}
 
-let geoDataRequest: Promise<GeoData> | null = null;
+async function fetchJson(file: string): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch(`/data/${file}`);
+  } catch {
+    throw new Error(`${file} could not be reached.`);
+  }
+  if (!response.ok) throw new Error(`${file} could not be loaded (HTTP ${response.status}).`);
+  try {
+    return await response.json();
+  } catch {
+    throw new Error(`${file} is not valid JSON.`);
+  }
+}
 
-/* One shared request: the header and the dashboard both read the dataset. A failure is not cached. */
-export function loadGeoData(): Promise<GeoData> {
-  geoDataRequest ??= fetchGeoData().catch((error) => {
-    geoDataRequest = null;
-    throw error;
+// A broken file is fatal; a broken feature inside a valid file is only rejected.
+function featuresOf(json: unknown, file: string): unknown[] {
+  if (!isObject(json) || json.type !== "FeatureCollection" || !Array.isArray(json.features)) {
+    throw new Error(`${file} is not a GeoJSON FeatureCollection.`);
+  }
+  return json.features;
+}
+
+function parseZone(feature: unknown): Result<Zone> {
+  if (!isObject(feature) || feature.type !== "Feature") return fail("not a GeoJSON Feature");
+  const { geometry, properties } = feature;
+  if (!isObject(geometry) || geometry.type !== "Polygon" || !Array.isArray(geometry.coordinates)) {
+    return fail("geometry is not a Polygon");
+  }
+
+  const rings: Position[][] = [];
+  for (const ring of geometry.coordinates) {
+    const positions = Array.isArray(ring) ? ring.map(toPosition) : [];
+    if (positions.length < 4 || positions.some((p) => p === null)) {
+      return fail("polygon ring needs at least four valid positions");
+    }
+    const valid = positions as Position[];
+    const [first, last] = [valid[0], valid[valid.length - 1]];
+    if (first[0] !== last[0] || first[1] !== last[1]) return fail("polygon ring is not closed");
+    rings.push(valid);
+  }
+  if (rings.length === 0) return fail("polygon has no rings");
+
+  const name = isObject(properties) ? text(properties.name) : null;
+  const option = ZONE_OPTIONS.find((o) => o.label === name);
+  if (!name || !option || option.value === "outside") {
+    return fail(`unknown zone name "${name ?? "missing"}"`);
+  }
+  return ok({ name, slug: option.value, rings });
+}
+
+function parseAsset(feature: unknown, zones: Zone[]): Result<Asset> {
+  if (!isObject(feature) || feature.type !== "Feature") return fail("not a GeoJSON Feature");
+  const { geometry, properties } = feature;
+  if (!isObject(geometry) || geometry.type !== "Point") return fail("geometry is not a Point");
+  const coordinates = toPosition(geometry.coordinates);
+  if (!coordinates) return fail("coordinates are not a valid [longitude, latitude] pair");
+  if (!isObject(properties)) return fail("properties are missing");
+
+  const id = text(properties.assetId);
+  if (!id) return fail("assetId is missing");
+  const name = text(properties.name);
+  if (!name) return fail(`${id}: name is missing`);
+  const category = CATEGORY_OPTIONS.find((o) => o.label === properties.category)?.value;
+  if (!category) return fail(`${id}: unknown category "${String(properties.category)}"`);
+  const status = STATUS_OPTIONS.find((o) => o.label === properties.status)?.value;
+  if (!status) return fail(`${id}: unknown status "${String(properties.status)}"`);
+
+  return ok({
+    id,
+    name,
+    category,
+    status,
+    coordinates,
+    zone: findZone(coordinates, zones)?.slug ?? "outside",
+    installationDate: text(properties.installationDate),
+    address: text(properties.address),
+    description: text(properties.description),
   });
-  return geoDataRequest;
 }
 
-async function fetchGeoData(): Promise<GeoData> {
-  const [assetData, zoneData] = await Promise.all([
-    fetchJson<AssetFeatureCollection>("/data/assets.geojson"),
-    fetchJson<ZoneFeatureCollection>("/data/zones.geojson"),
-  ]);
+export async function loadGeoData(): Promise<GeoData> {
+  const [assetJson, zoneJson] = await Promise.all([fetchJson(ASSETS_FILE), fetchJson(ZONES_FILE)]);
+  const rejected: RejectedRecord[] = [];
 
-  const zones: Zone[] = zoneData.features.map(({ properties, geometry }) => ({
-    id: properties.zoneId,
-    name: properties.name,
-    slug: slugFor(ZONE_OPTIONS, properties.name, "zone") as Zone["slug"],
-    description: properties.description,
-    rings: geometry.coordinates as Zone["rings"],
-  }));
-
-  const assets: Asset[] = assetData.features.map(({ properties, geometry }) => {
-    const coordinates = geometry.coordinates;
-    return {
-      id: properties.assetId,
-      name: properties.name,
-      category: slugFor(CATEGORY_OPTIONS, properties.category, "category"),
-      status: slugFor(STATUS_OPTIONS, properties.status, "status"),
-      zone: findZone(coordinates, zones)?.slug ?? "outside",
-      installationDate: properties.installationDate,
-      address: properties.address,
-      description: properties.description,
-      coordinates,
-    };
+  const zones: Zone[] = [];
+  featuresOf(zoneJson, ZONES_FILE).forEach((feature, index) => {
+    const result = parseZone(feature);
+    if (!result.ok) rejected.push({ file: ZONES_FILE, index, reason: result.reason });
+    else if (zones.some((zone) => zone.slug === result.value.slug)) {
+      rejected.push({ file: ZONES_FILE, index, reason: `duplicate zone "${result.value.name}"` });
+    } else zones.push(result.value);
   });
 
-  return { assets, zones };
+  // Zones are parsed first because each asset's zone is computed from the polygons.
+  const assets: Asset[] = [];
+  const seenIds = new Set<string>();
+  featuresOf(assetJson, ASSETS_FILE).forEach((feature, index) => {
+    const result = parseAsset(feature, zones);
+    if (!result.ok) rejected.push({ file: ASSETS_FILE, index, reason: result.reason });
+    else if (seenIds.has(result.value.id)) {
+      rejected.push({ file: ASSETS_FILE, index, reason: `${result.value.id}: duplicate assetId` });
+    } else {
+      seenIds.add(result.value.id);
+      assets.push(result.value);
+    }
+  });
+
+  if (rejected.length > 0 && process.env.NODE_ENV !== "production") {
+    console.warn(`GeoTrack rejected ${rejected.length} GeoJSON record(s):`, rejected);
+  }
+  return { assets, zones, rejected };
 }
 
 export function calculateTotals(assets: Asset[]): AssetTotals {
+  const count = (status: Asset["status"]) => assets.filter((a) => a.status === status).length;
   return {
     total: assets.length,
-    active: assets.filter((a) => a.status === "operational").length,
-    maintenance: assets.filter((a) => a.status === "maintenance").length,
-    critical: assets.filter((a) => a.status === "critical").length,
+    active: count("operational"),
+    maintenance: count("maintenance"),
+    critical: count("critical"),
   };
 }

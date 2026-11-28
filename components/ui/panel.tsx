@@ -1,10 +1,12 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 interface PanelProps {
   title: string;
   titleId: string;
   eyebrow?: string;
   aside?: ReactNode;
+  id?: string;
+  ref?: Ref<HTMLElement>;
   className?: string;
   headerClassName?: string;
   children: ReactNode;
@@ -15,12 +17,16 @@ export function Panel({
   titleId,
   eyebrow,
   aside,
+  id,
+  ref,
   className = "",
   headerClassName = "",
   children,
 }: PanelProps) {
   return (
     <section
+      ref={ref}
+      id={id}
       aria-labelledby={titleId}
       className={`panel flex min-h-0 min-w-0 flex-col ${className}`}
     >

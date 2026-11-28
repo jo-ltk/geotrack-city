@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { LayerControls } from "@/components/layers/layer-controls";
@@ -17,7 +17,10 @@ interface MapPanelProps {
   layers: LayerVisibility;
   onLayerChange: (id: LayerId, visible: boolean) => void;
   selectedAsset: Asset | null;
+  focusRequest: number;
   onSelect: (id: string) => void;
+  detailsRef: RefObject<HTMLElement | null>;
+  ref?: Ref<HTMLElement>;
   className?: string;
 }
 
@@ -55,7 +58,10 @@ export function MapPanel({
   layers,
   onLayerChange,
   selectedAsset,
+  focusRequest,
   onSelect,
+  detailsRef,
+  ref,
   className = "",
 }: MapPanelProps) {
   const [map, setMap] = useState<MapController | null>(null);
@@ -69,10 +75,11 @@ export function MapPanel({
       ? `${visibleAssets.length} of ${allAssets.length} assets on map`
       : status === "loading"
         ? "Loading…"
-        : "No geographic data";
+        : "Dataset unavailable";
 
   return (
     <section
+      ref={ref}
       id="map"
       aria-labelledby="asset-map-heading"
       className={`terrain-loading relative isolate h-[min(68svh,52rem)] min-h-[24rem] min-w-0 overflow-hidden rounded-[1.5rem] border border-white/[0.08] lg:h-auto lg:min-h-0 lg:rounded-[2rem] ${className}`}
@@ -86,8 +93,12 @@ export function MapPanel({
             >
               Asset Map
             </h2>
-            <p className="truncate font-mono text-[0.6875rem] tracking-[0.06em] text-muted-foreground">
+            <p className="font-mono text-[0.6875rem] tracking-[0.06em] text-muted-foreground">
               {summary}
+            </p>
+            <p className="sr-only">
+              Markers respond to mouse and touch. To select an asset with the keyboard, use the
+              Asset Explorer list, which contains every asset.
             </p>
             <ul
               aria-label="Status legend"
@@ -146,7 +157,6 @@ export function MapPanel({
         </div>
       </div>
 
-
       {status === "ready" ? (
         <AssetMapLoader
           allAssets={allAssets}
@@ -154,6 +164,8 @@ export function MapPanel({
           zones={zones}
           showZones={layers["zone-boundaries"]}
           selectedAsset={selectedAsset}
+          focusRequest={focusRequest}
+          detailsRef={detailsRef}
           onSelect={onSelect}
           onMapReady={onMapReady}
         />
