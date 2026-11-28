@@ -28,10 +28,10 @@ export function DashboardHeading({
         <p className="eyebrow animate-rise">Overview · GeoTrack</p>
         <h1
           id="dashboard-title"
-          className="animate-rise font-display text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.02em] [animation-delay:60ms] sm:text-6xl lg:text-7xl"
+          className="font-display text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.02em] sm:text-6xl lg:text-7xl"
         >
-          <span className="text-muted-foreground">City Asset</span>{" "}
-          <span className="text-foreground">Intelligence</span>
+          <span className="lag-word animate-rise text-muted-foreground">City Asset</span>{" "}
+          <span className="lag-word animate-rise text-foreground">Intelligence</span>
         </h1>
         <p className="animate-rise max-w-xl text-base text-white/80 [animation-delay:120ms] sm:text-lg">
           Monitor and manage geographically distributed city infrastructure.

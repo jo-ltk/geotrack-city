@@ -23,7 +23,7 @@ export const ContourLines = memo(function ContourLines() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="contour-lines pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
+      className="contour-lines pointer-events-none absolute inset-0 -z-5 overflow-hidden rounded-[inherit]"
     >
       <svg viewBox="0 0 2560 1287" preserveAspectRatio="xMidYMax slice" className="size-full" fill="none">
         <g transform="translate(0 -851)">
