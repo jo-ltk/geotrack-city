@@ -45,7 +45,7 @@ function FilterSelect<T extends string>({
   onChange,
   className = "",
 }: FilterSelectProps<T>) {
-  const items = [{ value: "all", label: allLabel }, ...options];
+  const items: { value: T | "all"; label: string }[] = [{ value: "all", label: allLabel }, ...options];
   const active = value !== "all";
 
   return (
@@ -54,7 +54,11 @@ function FilterSelect<T extends string>({
       <Select
         items={items}
         value={value}
-        onValueChange={(next) => next && onChange(next as T | "all")}
+        onValueChange={(next) => {
+          // Map the select's plain value back to one of our typed options instead of casting it.
+          const item = items.find((option) => option.value === next);
+          if (item) onChange(item.value);
+        }}
       >
         <SelectTrigger
           className={`${pill} w-full min-w-0 justify-between ps-5 pe-3 sm:pe-4 data-open:border-accent/70 ${
@@ -107,7 +111,7 @@ export function AssetFilterControls({
             <Search aria-hidden="true" />
             <Input
               type="search"
-              placeholder="Search name, ID or address"
+              placeholder="Name, ID or address"
               className="text-ellipsis placeholder:text-sm"
               value={filters.query}
               onValueChange={(query) => onFiltersChange({ ...filters, query })}

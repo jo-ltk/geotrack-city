@@ -45,10 +45,8 @@
   /* ── Buttons and every trigger that renders as one ─────────────────────────── */
   :is(
     [data-slot="button"],
-    [data-slot="toggle"],
     [data-slot="tooltip-trigger"],
     [data-slot="popover-trigger"],
-    [data-slot="popover-close"],
     [data-slot="menu-trigger"]
   ) {
     height: 2.5rem;
@@ -86,28 +84,6 @@
     &:is([data-disabled], [aria-disabled="true"]) {
       opacity: 0.4;
       cursor: not-allowed;
-    }
-
-    /* Rotten Grapes' outlined call to action: teal edge, teal label. */
-    &[data-variant="outline"] {
-      border-color: rgb(46 207 187 / 0.55);
-      color: var(--color-accent);
-
-      &:hover:not([data-disabled], [aria-disabled="true"]) {
-        border-color: var(--color-accent);
-        background: rgb(46 207 187 / 0.1);
-      }
-    }
-
-    &[data-variant="solid"] {
-      border-color: var(--color-mint);
-      background: var(--color-mint);
-      color: var(--color-ink);
-
-      &:hover:not([data-disabled], [aria-disabled="true"]) {
-        border-color: #5fc4b6;
-        background: #5fc4b6;
-      }
     }
 
     &[data-variant="ghost"] {
@@ -200,7 +176,7 @@
     gap: 0.375rem;
   }
 
-  :is([data-slot="field-label"], [data-slot="select-label"]) {
+  [data-slot="field-label"] {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     font-weight: 500;
@@ -209,8 +185,8 @@
     color: var(--color-muted-foreground);
   }
 
-  /* Beside a switch or checkbox, the label is the setting's name, not a field caption. */
-  [data-slot="field"]:has(> :is([data-slot="switch"], [data-slot="checkbox"])) > [data-slot="field-label"] {
+  /* Beside a switch, the label is the setting's name, not a field caption. */
+  [data-slot="field"]:has(> [data-slot="switch"]) > [data-slot="field-label"] {
     font-family: var(--font-sans);
     font-size: 0.875rem;
     font-weight: 400;
@@ -219,8 +195,7 @@
     color: var(--color-foreground);
   }
 
-  :is([data-slot="input-group"], [data-slot="select-trigger"]),
-  [data-slot="input"]:not([data-slot="input-group"] *) {
+  :is([data-slot="input-group"], [data-slot="select-trigger"]) {
     height: 2.5rem;
     border: 1px solid rgb(255 255 255 / 0.14);
     border-radius: var(--ui-radius);
@@ -567,12 +542,6 @@
   [data-slot="meter"] {
     min-width: 0;
     row-gap: 0.5rem;
-  }
-
-  [data-slot="meter-label"] {
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: var(--color-muted-foreground);
   }
 
   [data-slot="meter-value"] {

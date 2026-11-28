@@ -26,6 +26,24 @@ export default defineConfig({
       use: { ...devices["Pixel 7"] },
       testMatch: /(touch|a11y)\.spec\.ts/,
     },
+    {
+      name: "tablet",
+      use: { ...devices["Galaxy Tab S4"] },
+      testMatch: /(touch|a11y)\.spec\.ts/,
+    },
+    // Engine coverage for Firefox and Safari. Playwright's WebKit is close to Safari but is not
+    // Safari itself. The touch spec drives gestures through Chromium's DevTools protocol, so it
+    // stays Chromium-only.
+    {
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } },
+      testIgnore: /touch\.spec\.ts/,
+    },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } },
+      testIgnore: /touch\.spec\.ts/,
+    },
   ],
   webServer: deployedUrl
     ? undefined

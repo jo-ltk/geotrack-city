@@ -161,11 +161,56 @@ test.describe("dashboard", () => {
     await expect(details(page).getByRole("heading", { level: 3 })).toHaveText("CCTV Camera 02");
     await expect(marker(page, "GTA-0002")).toHaveAttribute("stroke", "#ffffff");
   });
+
+  test("map markers share one tab stop, move with arrow keys and select with Enter or Space", async ({ page }) => {
+    const focusedAssetId = () =>
+      page.evaluate(() => document.activeElement?.getAttribute("data-asset-id") ?? null);
+
+    // Only one marker is in the tab order, so the map is a single stop on the way to the list.
+    await expect(page.locator('path.asset-marker[tabindex="0"]')).toHaveCount(1);
+    await page.getByRole("button", { name: "Fit all assets" }).focus();
+    let reached = false;
+    for (let i = 0; i < 5 && !reached; i++) {
+      await page.keyboard.press("Tab");
+      reached = (await focusedAssetId()) !== null;
+    }
+    expect(reached, "a marker is in the tab order after the map controls").toBe(true);
+    expect(await focusedAssetId()).toBe("GTA-0001");
+
+    // Arrow keys move through the markers in list order, wrapping at the ends.
+    await page.keyboard.press("ArrowRight");
+    expect(await focusedAssetId()).toBe("GTA-0002");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    expect(await focusedAssetId()).toBe("GTA-0040");
+
+    const target = page.getByRole("button", { name: "Waste Collection Point 20, GTA-0020, Critical" });
+    await target.focus();
+    await page.keyboard.press("Enter");
+    await expect(row(page, "GTA-0020")).toHaveAttribute("aria-current", "true");
+    await expect(details(page).getByRole("heading", { level: 3 })).toHaveText("Waste Collection Point 20");
+    await expect(popupTitle(page)).toHaveText("Waste Collection Point 20");
+    // Selecting re-orders the SVG paths; focus must stay on the marker, which is now the tab stop.
+    await expect(target).toBeFocused();
+    await expect(target).toHaveAttribute("tabindex", "0");
+    await expect(page.locator('path.asset-marker[tabindex="0"]')).toHaveCount(1);
+
+    // One Tab leaves the markers (the popup's close button comes next).
+    await page.keyboard.press("Tab");
+    expect(await focusedAssetId()).toBeNull();
+
+    await page.getByRole("button", { name: "Water Tank 03, GTA-0003, Operational" }).focus();
+    await page.keyboard.press(" ");
+    await expect(row(page, "GTA-0003")).toHaveAttribute("aria-current", "true");
+  });
 });
 
 test("loads and runs the main journey without console errors", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (message) => {
+    // Firefox's font sanitizer reports a harmless quirk inside Google's Roboto Mono file; it is
+    // about the font binary, not this app.
+    if (message.text().includes("downloadable font: glyf: empty gid")) return;
     if (message.type() === "error" || message.type() === "warning") problems.push(message.text());
   });
   page.on("pageerror", (error) => problems.push(error.message));
@@ -250,6 +295,25 @@ test.describe("reduced motion", () => {
 });
 
 test.describe("responsive layout", () => {
+  for (const width of [320, 360]) {
+    test(`the search placeholder fits without an ellipsis at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openDashboard(page);
+      const { needed, available } = await explorer(page)
+        .getByRole("searchbox")
+        .evaluate((input: HTMLInputElement) => {
+          const style = getComputedStyle(input);
+          const context = document.createElement("canvas").getContext("2d")!;
+          context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          return {
+            needed: context.measureText(input.placeholder).width,
+            available: input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+          };
+        });
+      expect(needed).toBeLessThanOrEqual(available);
+    });
+  }
+
   for (const width of [360, 390, 430, 768, 820, 1024, 1280, 1366, 1440, 1536, 1920]) {
     test(`no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

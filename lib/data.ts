@@ -66,14 +66,16 @@ function parseZone(feature: unknown): Result<Zone> {
 
   const rings: Position[][] = [];
   for (const ring of geometry.coordinates) {
-    const positions = Array.isArray(ring) ? ring.map(toPosition) : [];
-    if (positions.length < 4 || positions.some((p) => p === null)) {
-      return fail("polygon ring needs at least four valid positions");
+    const positions: Position[] = [];
+    for (const value of Array.isArray(ring) ? ring : []) {
+      const position = toPosition(value);
+      if (!position) return fail("polygon ring needs at least four valid positions");
+      positions.push(position);
     }
-    const valid = positions as Position[];
-    const [first, last] = [valid[0], valid[valid.length - 1]];
+    if (positions.length < 4) return fail("polygon ring needs at least four valid positions");
+    const [first, last] = [positions[0], positions[positions.length - 1]];
     if (first[0] !== last[0] || first[1] !== last[1]) return fail("polygon ring is not closed");
-    rings.push(valid);
+    rings.push(positions);
   }
   if (rings.length === 0) return fail("polygon has no rings");
 

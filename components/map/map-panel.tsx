@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ReactNode, type Ref, type RefObject } from "react";
+import { useCallback, useEffect, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { LayerControls } from "@/components/layers/layer-controls";
@@ -65,6 +65,13 @@ export function MapPanel({
   className = "",
 }: MapPanelProps) {
   const [map, setMap] = useState<MapController | null>(null);
+
+  // The map is only rendered once the data is ready; start downloading Leaflet now so the two
+  // requests run in parallel instead of one after the other.
+  useEffect(() => {
+    void import("./asset-map");
+  }, []);
+
   const onMapReady = useCallback(
     (controller: MapController | null) => setMap(controller),
     [],
@@ -97,8 +104,8 @@ export function MapPanel({
               {summary}
             </p>
             <p className="sr-only">
-              Markers respond to mouse and touch. To select an asset with the keyboard, use the
-              Asset Explorer list, which contains every asset.
+              Press Tab to reach the markers, the arrow keys to move between them and Enter to
+              select one. The Asset Explorer list also contains every asset.
             </p>
             <ul
               aria-label="Status legend"

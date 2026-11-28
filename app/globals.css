@@ -183,7 +183,11 @@ body {
   isolation: isolate;
 }
 
-/* Dashes march along every third contour line (paths use pathLength=1); the rest stay still. */
+/*
+  Dashes march along every third contour line (paths use pathLength=1); the rest stay still.
+  Phones get the dashes without the motion: stroke-dashoffset repaints on the main thread every
+  frame, which measurably slowed startup on a throttled mobile CPU.
+*/
 .contour-line {
   stroke: #5eead4;
   stroke-width: 1.5;
@@ -193,7 +197,7 @@ body {
   stroke-dashoffset: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
   .contour-line:nth-child(3n + 1) {
     animation: contour-march 16s linear infinite;
     animation-delay: calc(var(--i) * -1.3s);
@@ -350,10 +354,6 @@ body {
     padding: 0;
     font-size: 1.5rem;
   }
-
-  .leaflet-container .leaflet-control-attribution {
-    font-size: 0.625rem;
-  }
 }
 
 @media (max-width: 47.99rem) {
@@ -415,6 +415,14 @@ body {
     stroke: #ffffff;
     stroke-width: 2.5;
   }
+}
+
+/* Keyboard focus: a bright accent edge plus an outline for browsers that draw one on SVG. */
+.asset-marker:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  stroke: var(--color-accent);
+  stroke-width: 4;
 }
 
 .asset-marker-hit {
@@ -519,6 +527,10 @@ body {
   background: rgb(20 20 20 / 0.72);
   color: var(--color-muted-foreground);
   font-size: 0.6875rem;
+
+  @media (pointer: coarse) {
+    font-size: 0.625rem;
+  }
 }
 
 .leaflet-container .leaflet-control-attribution a {

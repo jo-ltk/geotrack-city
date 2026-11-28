@@ -49,7 +49,7 @@ There is no backend, database or state-management library.
 - **Critical assets menu:** a header menu shows network health, critical assets per zone, and the list of critical assets. Picking one selects it on the map.
 - **Data validation:** each GeoJSON feature is checked on its own. Invalid records are skipped and listed, and valid records still load.
 - **States:** loading, load error (with retry), empty dataset, partial dataset, no filter results and no selection all have their own message.
-- **Tests:** 77 unit and component tests and 47 browser test runs (46 run, 1 desktop-only keyboard check is skipped on mobile), including axe accessibility scans and touch gestures.
+- **Tests:** 77 unit and component tests and 137 browser test runs across Chromium (desktop, phone, tablet), Firefox and WebKit (136 run, 1 desktop-only keyboard check is skipped on the phone profile), including axe accessibility scans, keyboard use of the map and touch gestures.
 
 ## Project structure
 
@@ -115,7 +115,7 @@ npm start
 | --- | --- |
 | `npm run dev` | development server on port 3000 |
 | `npm run build` / `npm start` | production build / serve it |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | `next typegen` (route and layout types) then `tsc --noEmit`, so it also works on a fresh clone |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm test` | unit and component tests (Vitest) |
 | `npm run test:watch` | Vitest in watch mode |
@@ -128,8 +128,9 @@ No environment variables or API keys are needed.
 
 ```bash
 npm test                          # 77 unit and component tests, about 5 s
-npx playwright install chromium   # once, if Playwright has no browser yet
-npm run test:e2e                  # 47 browser test runs (1 skipped by design), about 2 min (builds first)
+npx playwright install chromium firefox webkit   # once, if Playwright has no browsers yet
+npm run test:e2e                  # 137 browser test runs (1 skipped by design); builds first
+npx playwright test --project=desktop --project=mobile --project=tablet   # Chromium only, about 2 min
 PLAYWRIGHT_BASE_URL=https://geotrack-city.vercel.app npx playwright test   # against the live site
 ```
 
@@ -142,12 +143,12 @@ PLAYWRIGHT_BASE_URL=https://geotrack-city.vercel.app npx playwright test   # aga
 | Filters (`filters.test.ts`) | Search by name, ID and address; case, whitespace and missing address; category, status and zone, separately and combined; clearing; layer visibility |
 | Components (`components.test.tsx`) | Explorer loading, error with retry, empty-dataset and no-match states, row selection, search input and Clear. Data notice error, empty and partial states. Metric cards showing values, loading, and "Not available" instead of zero, plus the count-up reaching the real value. Layer switches named and reporting changes. |
 
-**Browser tests** (`tests/e2e`, Chromium; "desktop" at 1440 x 900 and "mobile" with the Pixel 7 touch profile):
+**Browser tests** (`tests/e2e`): Chromium "desktop" at 1440 x 900, "mobile" (Pixel 7) and "tablet" (Galaxy Tab S4) touch profiles, plus "firefox" and "webkit" at 1440 x 900 running the desktop specs. On Windows, run Firefox and WebKit with `--workers=1`: three parallel WebKit pages starve each other and time out (about 6 minutes serially for both).
 
-- **Journeys:** load and metrics, search, combined filters and Clear, each zone filter, list to map selection with details and popup, marker to list selection, re-centring after a pan, filters clearing a hidden selection, layer switches, the header's critical list, keyboard selection through the list, and no console errors.
+- **Journeys:** load and metrics, search, combined filters and Clear, each zone filter, list to map selection with details and popup, marker to list selection, re-centring after a pan, filters clearing a hidden selection, layer switches, the header's critical list, keyboard selection through the list, keyboard use of the map markers (one tab stop, arrow keys, Enter and Space), and no console errors.
 - **Data failures:** a 404 with recovery through Retry, invalid records skipped and reported, an empty dataset.
 - **Reduced motion:** no running animations, and selection still works.
-- **Responsive:** no horizontal overflow at 11 widths from 360 to 1920 px, with the popup inside the map at each.
+- **Responsive:** no horizontal overflow at 11 widths from 360 to 1920 px, with the popup inside the map at each. The search placeholder fits without an ellipsis at 320 and 360 px.
 - **Touch:** the mobile menu, tapping rows and markers, filters, search and layer switches, one-finger page scroll over the map, and two-finger pinch zoom.
 - **Accessibility:** axe (WCAG 2.2 AA plus best practices) in five states: loaded, asset selected, layers popover open, filter list open, load error. Also the heading outline, focus visibility on the first 18 tab stops, and focus returning to the trigger after Escape.
 
@@ -296,7 +297,7 @@ The layout was checked at 360, 390, 430, 768, 820, 1024, 1280, 1366, 1440, 1536 
 - **Container queries** lay out the details card and the filter row by their own width. Below 36 rem Category gets its own row, so long values like "Waste Collection Point" aren't cut off.
 - **Leaflet resizing:** Leaflet only listens to window resizes, so a `ResizeObserver` calls `invalidateSize` when the map's container changes size.
 - **Reduced motion:** with `prefers-reduced-motion`, every decorative animation and every map fly-to animation is turned off. A browser test checks that no animation runs.
-- **Small phones:** metric cards keep their short descriptions in smaller type. The search placeholder is "Search name, ID or address"; the field's accessible label keeps the full wording.
+- **Small phones:** metric cards keep their short descriptions in smaller type. The search placeholder is "Name, ID or address" (the magnifier icon says "search"), which fits without an ellipsis down to 320 px (a browser test measures it at 320 and 360 px). The field's accessible label keeps the full wording, "Search assets by name, ID or address".
 
 ## Technical decisions
 
@@ -311,10 +312,10 @@ The layout was checked at 360, 390, 430, 768, 820, 1024, 1280, 1366, 1440, 1536 
 ## Accessibility
 
 - **Keyboard:** every control is reachable by keyboard with a visible focus indicator (checked by a browser test). Menus, popovers and selects close with Escape and return focus to their trigger (UI SDK; tested for the Layers popover and the Zone select).
-- **Map markers:** markers are mouse and touch targets and are not in the tab order. Adding 40 tab stops in front of the list would make keyboard use worse. The **Asset Explorer** is the keyboard and screen-reader route: every asset is a named button there ("Water Tank 03 GTA-0003 · Water Tank Operational"), and selecting one updates the map, popup and details card exactly as a marker click does (browser test "an asset can be selected with the keyboard through the list"). The map panel tells screen-reader users this in visually hidden text. The map container itself is focusable, and Leaflet's arrow-key panning and +/- zoom work on it.
+- **Map markers:** each marker is a named button ("Water Tank 03, GTA-0003, Operational"). All 40 share **one tab stop** (the selected marker, or else the first), so getting past the map takes one Tab, not 40. The arrow keys move between markers in list order, Enter or Space selects (through the marker's own click handler, so it behaves exactly like a click), a focused marker is panned into view, and focus stays on the marker when selecting brings it to the front. The focus ring is an accent outline plus a thicker accent stroke. The map panel explains these keys in visually hidden text. The **Asset Explorer** remains a second route: every asset is also a named button there. The map container itself is focusable too, and Leaflet's arrow-key panning and +/- zoom work on it.
 - **Structure:** one h1, h2 per section (including a visually hidden "Key metrics"), h3 per card. Header, navigation and main landmarks; named regions for metrics, map, details and explorer.
 - **Announcements:** the result count is a polite live region. A load error is `role="alert"`; a partial or empty dataset is `role="status"`. Metric values are exposed as plain numbers, and share cards as `meter` elements. The details card is a term/definition list in a focusable group, so it can be scrolled by keyboard when it overflows.
-- **Automated checks:** axe reports 0 violations in the five states listed under Tests, and Lighthouse accessibility scores 100 (mobile and desktop).
+- **Automated checks:** axe reports 0 violations in the five states listed under Tests, in Chromium (desktop, phone and tablet), WebKit and Firefox. In Firefox the two popup states skip `button-name` and `label-content-name-mismatch`, because those two rules crash Playwright's Firefox page there (see the comment in `tests/e2e/a11y.spec.ts`); the other engines check them in the same states. Lighthouse accessibility scored 100 (mobile and desktop) in the earlier audit; it was not re-run after this pass.
 - **What was not done:** the accessibility tree was inspected with Playwright's ARIA snapshot, but no real screen reader (NVDA, VoiceOver, TalkBack) was used and no physical touch device was tested.
 
 ## Performance
@@ -333,6 +334,22 @@ These numbers were measured on the deployed site and the local production build.
   - The hero contour artwork no longer re-renders on every dashboard update.
   - Only every third contour line animates, and none while the hero is off screen.
   - No blur sits over the animated layer.
+  - Phones (below 48 rem) show the contour dashes without the marching motion. Animating `stroke-dashoffset` repaints on the main thread every frame; switching it off cut about 300 ms of paint during a throttled phone start-up. Wider screens keep the motion.
+  - Leaflet's chunk starts downloading when the dashboard mounts, in parallel with the GeoJSON, instead of after the data arrives.
+  - The page preconnects to `tile.openstreetmap.org`, so the first tiles don't also wait for DNS and TLS.
+- **Before/after the final pass** (original commit and final code built locally and measured alternately in three rounds; Pixel 7 profile, 4x CPU throttling; median of the three round medians):
+
+  | Measure | Before | After |
+  | --- | --- | --- |
+  | Time to all 40 markers (CPU throttling only) | 4.44 s | 3.72 s |
+  | Main-thread paint in the first 6 s | 1104 ms | 735 ms |
+  | Main-thread style recalculation in the first 6 s | 1261 ms | 995 ms |
+  | Time to all 40 markers (plus Slow 4G network) | 5.94 s | 5.38 s |
+  | First map tile (plus Slow 4G network) | 6.42 s | 5.84 s |
+  | Initial JavaScript, gzipped | 291.4 kB | 291.5 kB |
+
+  FCP, LCP and CLS did not change. Total blocking time was lower in every CPU-only round (1038 ms to 929 ms at the median), but it varies a lot between runs, so it isn't claimed as a firm gain.
+- **Tried and dropped:** preloading the two GeoJSON files with `<link rel="preload">` made no measurable difference, and WebKit doesn't reuse a preloaded `fetch`, so Safari would have downloaded the files twice.
 - **Kept on purpose:**
   - The supplied terrain SVGs and contour artwork are brand assets.
   - Six elements use `backdrop-filter`. Four sit over static artwork or small areas; the floating details card and map overlays blur map tiles during panning.
@@ -342,9 +359,8 @@ These numbers were measured on the deployed site and the local production build.
 - **The zone names don't match the map positions** described above; the app shows them as supplied.
 - **OpenStreetMap tiles:** the map loads tiles directly from `tile.openstreetmap.org` with attribution. That suits a demo; production traffic should use a tile provider or self-hosted tiles that permit the expected usage.
 - **Metrics vs filters:** the metrics always cover the whole dataset; they don't follow the active filters.
-- **Search placeholder at 360 px:** "Search name, ID or address" needs about 193 px and the field has 182 px, so it ends in an ellipsis. It fits from 390 px up, and the accessible label carries the full wording.
 - **Scaling:** the dataset is loaded in full and filtered in the browser. That is right for 40 assets. Tens of thousands would need marker clustering or canvas/WebGL rendering, a spatial index instead of a linear point-in-polygon scan, server-side filtering and a virtualised list.
-- **Testing gaps:** there was no real screen reader, no physical phone or tablet, and only Chromium (no Firefox or Safari runs). Touch behaviour comes from Chromium's touch emulation.
+- **Testing gaps:** there was no real screen reader and no physical phone or tablet. Phone and tablet behaviour comes from Chromium's device and touch emulation. Firefox and Safari coverage uses Playwright's Firefox and WebKit engines on Windows; WebKit is the engine behind Safari but is not Safari itself, and there was no run on macOS or iOS.
 
 ## Deployment
 
@@ -352,7 +368,7 @@ These numbers were measured on the deployed site and the local production build.
 
 Hosted on Vercel (project `geotrack-city`, Next.js preset, `npm run build`, Node 26.x). There are no environment variables and no server-side data access. The GIS files ship as static files from `public/data/`, and map tiles come from OpenStreetMap.
 
-The full Playwright suite passes against the production URL.
+The Playwright suite passes against the production URL (desktop and mobile projects).
 
 ## Repository
 
