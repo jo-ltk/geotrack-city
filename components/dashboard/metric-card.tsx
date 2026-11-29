@@ -34,7 +34,7 @@ const JOIN: Record<number, string> = {
 
 const RING_R = 42;
 const RING_C = 2 * Math.PI * RING_R;
-const ringBox = "relative size-12 shrink-0 sm:size-20";
+const ringBox = "relative size-16 shrink-0 sm:size-20";
 
 function RingTrack({ className = "stroke-white/10" }: { className?: string }) {
   return <circle cx="50" cy="50" r={RING_R} fill="none" strokeWidth="9" className={className} />;
@@ -132,7 +132,7 @@ export function MetricCard({
 }: MetricCardProps) {
   const countRef = useCountUp<HTMLSpanElement>(value ?? 0);
   const numberClass =
-    "font-display text-3xl leading-none font-semibold tracking-tight tabular-nums sm:text-6xl";
+    "font-display text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-6xl";
 
   let number: ReactNode;
   if (loading) {
@@ -162,28 +162,29 @@ export function MetricCard({
 
   return (
     <article
-      style={{ animationDelay: `${240 + index * 70}ms` }}
-      className={`animate-rise flex min-w-0 flex-col justify-between gap-3 rounded-[1.25rem] p-3.5 sm:gap-5 sm:rounded-[1.75rem] sm:p-5 xl:p-6 ${JOIN[index] ?? ""} ${
+      style={{ animationDelay: `${240 + index * 70}ms`, "--stack-i": index } as CSSProperties}
+      /* Below sm each card pins under the header, 0.75rem lower than the last, so covered cards peek out. */
+      className={`animate-rise flex min-w-0 origin-top flex-col justify-between gap-3 rounded-[1.5rem] p-4 max-sm:sticky max-sm:top-[calc(var(--header-height)+0.75rem+var(--stack-i)*0.75rem)] max-sm:shadow-[0_-10px_24px_-14px_rgb(0_0_0/0.9)] sm:gap-5 sm:rounded-[1.75rem] sm:p-5 xl:p-6 ${JOIN[index] ?? ""} ${
         featured ? "bg-mint text-ink" : pillSurface
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h3
-            className={`font-display text-sm leading-snug font-semibold sm:text-base ${
+            className={`font-display text-[0.9375rem] leading-snug font-semibold sm:text-base ${
               featured ? "text-ink" : "text-foreground"
             }`}
           >
             {label}
           </h3>
           <p
-            className={`text-[0.6875rem] leading-snug sm:text-[0.8125rem] ${featured ? "text-ink/75" : "text-muted-foreground"}`}
+            className={`text-xs leading-snug sm:text-[0.8125rem] ${featured ? "text-ink/75" : "text-muted-foreground"}`}
           >
             {description}
           </p>
         </div>
         <span
-          className={`hidden size-9 shrink-0 items-center justify-center rounded-xl sm:flex ${
+          className={`hidden size-9 shrink-0 items-center justify-center rounded-xl min-[480px]:flex ${
             featured ? "bg-ink/10 text-ink" : "bg-white/[0.06] text-accent"
           }`}
         >

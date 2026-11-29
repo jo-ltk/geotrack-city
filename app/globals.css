@@ -185,8 +185,8 @@ body {
 
 /*
   Dashes march along every third contour line (paths use pathLength=1); the rest stay still.
-  Phones get the dashes without the motion: stroke-dashoffset repaints on the main thread every
-  frame, which measurably slowed startup on a throttled mobile CPU.
+  Runs on phones too: on a 4x-throttled phone profile hiding the contour layer entirely made no
+  measurable difference to main-thread time, and the march pauses while the hero is off screen.
 */
 .contour-line {
   stroke: #5eead4;
@@ -197,7 +197,7 @@ body {
   stroke-dashoffset: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+@media (prefers-reduced-motion: no-preference) {
   .contour-line:nth-child(3n + 1) {
     animation: contour-march 16s linear infinite;
     animation-delay: calc(var(--i) * -1.3s);
@@ -262,8 +262,8 @@ body {
 
 @media (max-width: 47.99rem) {
   .hero-glass {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    -webkit-backdrop-filter: blur(2.5px) saturate(170%) brightness(1.06);
+    backdrop-filter: blur(2.5px) saturate(170%) brightness(1.06);
   }
 }
 

@@ -5,11 +5,14 @@ interface DashboardHeadingProps {
   zoneCount: number | null;
 }
 
-// Joined like the header's pills from md up; narrower they wrap, so they sit apart.
+/*
+  Joined like the header's pills at every width. Every pill tucks 0.75rem under its neighbour and
+  the list pads that back, so a pill that wraps to a new row still lines up with the left edge.
+*/
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <li
-      className={`relative flex h-10 items-center gap-2 rounded-xl ${pillSurface} px-4 text-sm md:-ms-3 md:ps-6 md:pe-7 md:first:ms-0 md:first:ps-5 md:last:pe-4`}
+      className={`relative flex h-10 items-center gap-2 rounded-xl ${pillSurface} -ms-3 ps-5 pe-7 text-sm last:pe-4 md:ps-6`}
     >
       <span className={liveDot} aria-hidden="true" />
       <span className="font-medium text-foreground">{label}</span>
@@ -39,7 +42,7 @@ export function DashboardHeading({
       </div>
       <ul
         aria-label="Dataset"
-        className="animate-rise flex flex-wrap gap-2 [animation-delay:180ms] md:gap-0"
+        className="animate-rise flex flex-wrap gap-y-2 ps-3 [animation-delay:180ms]"
       >
         <Fact label="Data source" value="GeoJSON (local)" />
         <Fact label="Zones" value={zoneCount === null ? "—" : String(zoneCount)} />
