@@ -17,6 +17,28 @@ Built for the Rotten Grapes frontend assignment.
 
 There's no backend or database. The data files are in `public/data/`.
 
+## Assignment requirements
+
+| Requirement | Where it is |
+| --- | --- |
+| Interactive map of geographically distributed assets | Map panel, with markers for all 40 assets |
+| Marker details | Popup on each marker, plus the full record in the details card |
+| Dashboard metrics: total, active, under maintenance, critical | Metric cards at the top |
+| Categories, filtering and search | Search, category, status and zone filters |
+| Asset list synced with the map | Picking a row flies the map to it, and clicking a marker selects its row |
+| Layer controls for asset categories | Layers popover, with a switch per category and one for zone boundaries |
+| Responsive, modern UI | Checked from 360 px to 1920 px |
+| Next.js (App Router), TypeScript, Tailwind CSS | As in the stack above |
+| Leaflet or MapLibre | Leaflet |
+| shadcn/ui | Not used. The UI components come from `@ui-sdk/react` instead. |
+
+## Submission
+
+- **Repository:** <https://github.com/jo-ltk/geotrack-city>
+- **Deployed app:** <https://geotrack-city.vercel.app>
+- **Setup:** see [Running it](#running-it) above
+- **Implementation notes:** the dataset notes and limitations below cover the main design choices and assumptions.
+
 ## Running it
 
 You need Node.js 20.9 or newer.
