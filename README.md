@@ -98,3 +98,7 @@ On Windows, run the Firefox and WebKit tests with `--workers=1`. Running them in
 ## Deployment
 
 Hosted on Vercel. Pushes to `main` deploy to production. The GeoJSON files are static, so nothing runs on the server.
+
+## Contributors
+
+- Joel ([@jo-ltk](https://github.com/jo-ltk)): design, development, testing and documentation
