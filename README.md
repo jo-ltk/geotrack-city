@@ -11,7 +11,7 @@ Built for the Rotten Grapes frontend assignment.
 ## Stack
 
 - Next.js 16 (App Router) and React 19, in TypeScript
-- Tailwind CSS, with UI components from `@ui-sdk/react`
+- Tailwind CSS, with UI components from `shadcn/ui`
 - Leaflet through React Leaflet, with OpenStreetMap tiles
 - Vitest and React Testing Library for unit and component tests, Playwright with axe for browser and accessibility tests
 
@@ -30,7 +30,7 @@ There's no backend or database. The data files are in `public/data/`.
 | Responsive, modern UI | Checked from 360 px to 1920 px |
 | Next.js (App Router), TypeScript, Tailwind CSS | As in the stack above |
 | Leaflet or MapLibre | Leaflet |
-| shadcn/ui | Not used. The UI components come from `@ui-sdk/react` instead. |
+| shadcn/ui | Not used. The UI components come from `@shadcn/ui/react` instead. |
 
 ## Submission
 
